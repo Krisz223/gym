@@ -1,0 +1,703 @@
+<!doctype html><html lang="hu"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Edzés">
+<meta name="theme-color" content="#141312"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}</style>
+</head><body>
+<title>Gym Log</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: a phone logbook. Sticky header (day tabs + today's progress bar), one card per exercise like a page in a training diary:
+   last time + today's target up top, a set grid (set | kg | reps | tick) in weight-stack numerals, technique folded away.
+   The exercise you're on is lit; finished ones go quiet. Rest timer docked at the bottom with a draining bar.
+   House style: cream on warm charcoal (Paper for light). */
+:root{
+  --bg:#141312; --panel:#1c1a18; --panel2:#262320; --text:#efe8dc; --muted:#9e9587; --border:#302c27;
+  --accent:#ecdfc4; --on-accent:#1b1915; --ok:#4bd27f; --warn:#f2a93b;
+  --head:"Barlow Condensed","Arial Narrow","Roboto Condensed",sans-serif;
+  --body:"Figtree","Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;
+  --picbg:#f4efe4; --pich:180px; --radius:14px; --fs:15px; --pad:16px; --speed:.18s; --shadow:0 12px 32px rgba(8,6,4,.5);
+  color-scheme:dark;
+}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){
+  --bg:#f1ece2; --panel:#fbf8f2; --panel2:#ffffff; --text:#272320; --muted:#7a7166; --border:#e0d7c6;
+  --accent:#2a2621; --on-accent:#f7f2e7; --ok:#14833f; --warn:#b5590a; --shadow:0 12px 30px rgba(70,55,30,.14); color-scheme:light}}
+:root[data-theme="light"]{
+  --bg:#f1ece2; --panel:#fbf8f2; --panel2:#ffffff; --text:#272320; --muted:#7a7166; --border:#e0d7c6;
+  --accent:#2a2621; --on-accent:#f7f2e7; --ok:#14833f; --warn:#b5590a; --shadow:0 12px 30px rgba(70,55,30,.14); color-scheme:light}
+body.dark{--bg:#141312;--panel:#1c1a18;--panel2:#262320;--text:#efe8dc;--muted:#9e9587;--border:#302c27;--accent:#ecdfc4;--on-accent:#1b1915;--ok:#4bd27f;--warn:#f2a93b;--shadow:0 12px 32px rgba(8,6,4,.5);color-scheme:dark}
+body.paper{--bg:#f1ece2;--panel:#fbf8f2;--panel2:#ffffff;--text:#272320;--muted:#7a7166;--border:#e0d7c6;--accent:#2a2621;--on-accent:#f7f2e7;--ok:#14833f;--warn:#b5590a;--shadow:0 12px 30px rgba(70,55,30,.14);color-scheme:light}
+body{
+  --line:color-mix(in srgb,var(--text) 8%,transparent);
+  --hover:color-mix(in srgb,var(--text) 6%,transparent);
+  --soft:color-mix(in srgb,var(--accent) 12%,transparent);
+  --okSoft:color-mix(in srgb,var(--ok) 15%,transparent);
+  margin:0;background:var(--bg);color:var(--text);font-family:var(--body);font-size:var(--fs);line-height:1.5;
+}
+*{box-sizing:border-box}
+img{max-width:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+svg.i{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+/* sticky header */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:6;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top-in{max-width:560px;margin:0 auto;padding-block:12px 12px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:10px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand h1{font-family:var(--head);font-weight:700;font-size:1.45rem;letter-spacing:.02em;text-transform:uppercase;margin:0;line-height:1}
+.brand .sub{color:var(--muted);font-size:.8em;margin:0}
+.icon-btn{margin-left:auto;width:40px;height:40px;border-radius:999px;border:1px solid var(--border);background:transparent;display:grid;place-items:center;cursor:pointer;color:var(--muted);flex:none}
+.icon-btn svg{width:20px;height:20px}
+.icon-btn:hover{background:var(--hover);color:var(--text)}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.seg button{border:1px solid var(--border);background:var(--panel);border-radius:12px;padding:6px 4px 7px;cursor:pointer;display:flex;flex-direction:column;align-items:center;line-height:1.15;min-width:0}
+.seg button span{font-size:.72em;color:var(--muted);white-space:nowrap}
+.seg button b{font-family:var(--head);font-weight:700;font-size:1.08em;letter-spacing:.02em;text-transform:uppercase;white-space:nowrap}
+.seg button:hover{background:var(--hover)}
+.seg button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.seg button[aria-selected="true"] span{color:var(--on-accent);opacity:.7}
+.seg button.fin span{color:var(--ok)}
+.prog{display:flex;align-items:center;gap:10px;font-size:.8em;color:var(--muted)}
+.prog .bar{flex:1;height:6px;border-radius:99px;background:var(--panel2);overflow:hidden}
+.prog .bar i{display:block;height:100%;width:0;background:var(--ok);border-radius:99px;transition:width .3s ease}
+.prog b{font-family:var(--head);font-size:1.15em;color:var(--text);font-variant-numeric:tabular-nums;letter-spacing:.02em}
+
+.wrap{max-width:560px;margin:0 auto;padding-block:18px 140px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:14px}
+.dayhead{display:flex;flex-direction:column;gap:6px;padding-inline:2px}
+.dayhead h2{font-family:var(--head);font-weight:700;font-size:2.1rem;text-transform:uppercase;letter-spacing:.01em;margin:0;line-height:1;text-wrap:balance}
+.dayhead p{margin:0;color:var(--muted);font-size:.9em}
+.meta{display:flex;gap:6px;flex-wrap:wrap}
+.meta span{font-size:.78em;color:var(--muted);border:1px solid var(--border);border-radius:99px;padding:2px 10px;font-variant-numeric:tabular-nums}
+
+/* exercise cards */
+.list{display:flex;flex-direction:column;gap:12px}
+.ex{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:var(--pad);display:flex;flex-direction:column;gap:12px}
+.ex.current{border-color:color-mix(in srgb,var(--accent) 55%,var(--border));box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 25%,transparent)}
+.ex.done{background:color-mix(in srgb,var(--panel) 70%,var(--bg))}
+.ex.done .title h3,.ex.done .info{opacity:.6}
+.exhead{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:start}
+.num{width:34px;height:34px;border-radius:10px;background:var(--panel2);border:1px solid var(--border);display:grid;place-items:center;font-family:var(--head);font-weight:700;font-size:1.15rem;color:var(--muted)}
+.ex.current .num{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.ex.done .num{background:var(--okSoft);border-color:transparent;color:var(--ok)}
+.title{min-width:0}
+.title h3{margin:0;font-size:1.05rem;font-weight:700;line-height:1.25}
+.title .sub{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px}
+.chip{border-radius:99px;padding:1px 9px;background:var(--soft);font-weight:600;font-size:.75em;white-space:nowrap}
+.en{color:var(--muted);font-size:.78em}
+.scheme{font-family:var(--head);font-weight:700;font-size:1.25rem;letter-spacing:.02em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.scheme small{display:block;font-family:var(--body);font-weight:500;font-size:.55em;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:right}
+.info{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.info>div{border-radius:10px;padding:8px 10px;background:var(--panel2);min-width:0}
+.info small{display:block;font-size:.68em;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.info b{font-weight:600;font-size:.88em;line-height:1.35;display:block;font-variant-numeric:tabular-nums}
+.info .target{background:var(--soft)}
+.info .target.up{background:var(--okSoft)}
+.info .target.up b,.info .target.up small{color:var(--ok)}
+.info.solo{grid-template-columns:1fr}
+
+/* set grid */
+.sets{display:flex;flex-direction:column;gap:6px}
+.sethead,.setrow{display:grid;grid-template-columns:34px 1fr 1fr 46px;gap:8px;align-items:center}
+.sethead span{font-size:.66em;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;text-align:center}
+.sethead span:first-child{text-align:left}
+.setrow .n{font-family:var(--head);font-weight:700;font-size:1.2rem;color:var(--muted)}
+.field{position:relative;min-width:0}
+.field input{width:100%;background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:8px 34px 8px 10px;font-family:var(--head);font-weight:700;font-size:1.35rem;letter-spacing:.02em;font-variant-numeric:tabular-nums;outline:none;text-align:center;min-height:46px}
+.field input::placeholder{color:color-mix(in srgb,var(--muted) 70%,transparent)}
+.field input:focus{border-color:var(--accent)}
+.field em{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-style:normal;font-size:.72em;color:var(--muted);pointer-events:none}
+.setrow.done .field input{border-color:color-mix(in srgb,var(--ok) 45%,transparent);background:var(--okSoft)}
+.tick{width:46px;height:46px;border-radius:12px;border:1.5px solid var(--border);background:var(--panel2);cursor:pointer;display:grid;place-items:center;color:var(--muted);padding:0}
+.tick svg{width:22px;height:22px}
+.tick:hover{border-color:var(--accent);color:var(--text)}
+.tick[aria-pressed="true"]{background:var(--ok);border-color:var(--ok);color:var(--on-accent)}
+
+/* technique, folded */
+details.tech{border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column}
+details.tech summary{cursor:pointer;color:var(--muted);font-size:.85em;font-weight:600;list-style:none;display:flex;align-items:center;gap:6px}
+details.tech summary::-webkit-details-marker{display:none}
+details.tech summary::before{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform var(--speed)}
+details.tech[open] summary::before{transform:rotate(45deg)}
+details.tech>*+*{margin-top:10px}
+.muscle{display:flex;gap:6px;align-items:center;font-size:.85em}
+.pic{background:var(--picbg);border-radius:10px;display:flex;justify-content:center;padding:8px}
+.pic img{display:block;max-width:100%;max-height:var(--pich);height:auto;object-fit:contain}
+.pic .stack{display:grid;place-items:center}.pic .stack img{grid-area:1/1}
+.pic img.f2{animation:flip 2.6s ease-in-out infinite;opacity:0}
+@keyframes flip{0%,38%{opacity:0}50%,88%{opacity:1}100%{opacity:0}}
+.what{color:var(--muted);font-size:.88em}
+.what b{color:var(--text);font-weight:600}
+.what.swapped{color:var(--warn)}
+.how{display:flex;flex-direction:column;gap:8px;background:var(--panel2);border-radius:10px;padding:10px 12px;font-size:.88em}
+.how div{display:grid;grid-template-columns:84px 1fr;gap:8px}
+.how b{font-weight:600;color:var(--muted);font-size:.86em;text-transform:uppercase;letter-spacing:.05em;padding-top:2px}
+.how div.warn b{color:var(--warn)}
+.tools{display:flex;gap:6px;flex-wrap:wrap}
+.link{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);border-radius:99px;padding:5px 12px;font-size:.82em;color:var(--text);text-decoration:none;background:transparent;cursor:pointer}
+.link:hover{background:var(--hover)}
+.link svg{width:15px;height:15px}
+.link[aria-pressed="true"]{background:color-mix(in srgb,var(--warn) 15%,transparent);border-color:color-mix(in srgb,var(--warn) 45%,transparent)}
+
+.rules{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:12px 16px}
+.rules>summary{cursor:pointer;font-family:var(--head);font-weight:700;font-size:1.1rem;text-transform:uppercase;letter-spacing:.03em}
+.rules h3{font-family:var(--head);font-weight:700;font-size:1rem;text-transform:uppercase;letter-spacing:.04em;margin:14px 0 6px;color:var(--muted)}
+.rules ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;color:var(--muted);font-size:.9em}
+.rules b{color:var(--text);font-weight:600}
+.credit{font-size:.78em;color:var(--muted);margin:12px 0 0}
+.status{font-size:.8em;color:var(--muted);text-align:center;display:flex;justify-content:center;align-items:center;gap:6px;margin:0}
+.status .dot{width:7px;height:7px;border-radius:50%;background:var(--muted)}
+.status.ok .dot{background:var(--ok)}
+
+/* rest timer dock */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--panel);border-top:1px solid var(--border);
+  padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.dockbar{position:absolute;left:0;top:-1px;height:3px;width:0;background:var(--accent);transition:width .25s linear}
+.dock-in{max-width:560px;margin:0 auto;display:flex;align-items:center;gap:8px}
+.dock .label{font-size:.68em;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.clock{font-family:var(--head);font-weight:700;font-size:2rem;min-width:76px;text-align:center;font-variant-numeric:tabular-nums;margin-left:auto;line-height:1}
+.clock.go{color:var(--ok)}
+.btn{border-radius:99px;padding:8px 14px;cursor:pointer;font-weight:600;border:1px solid var(--border);background:transparent}
+.btn:hover{background:var(--hover)}
+.dock .btn{font-family:var(--head);font-size:1.05rem;letter-spacing:.02em;padding:6px 13px}
+
+/* settings sheet */
+.scrim{position:fixed;inset:0;background:color-mix(in srgb,#000 45%,transparent);z-index:20}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;max-height:86vh;overflow:auto;background:var(--panel);border-top:1px solid var(--border);
+  border-radius:20px 20px 0 0;box-shadow:var(--shadow);
+  padding:8px max(16px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.sheet-in{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:4px}
+.grab{width:40px;height:4px;border-radius:2px;background:var(--border);margin:4px auto 10px}
+.sheet-top{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.sheet-top h2{font-family:var(--head);font-weight:700;font-size:1.4rem;text-transform:uppercase;margin:0}
+.search{width:100%;background:var(--panel2);border:1px solid var(--border);border-radius:99px;padding:8px 14px;outline:none;margin-bottom:6px}
+.search:focus{border-color:var(--accent)}
+.sec{font-family:var(--head);font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-size:.95em;margin:14px 2px 2px}
+.set{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 2px;border-bottom:1px solid var(--line)}
+.set .lbl{min-width:0}
+.set .lbl div{font-weight:600}
+.set .lbl small{display:block;color:var(--muted);font-size:.85em}
+.toggle{display:inline-flex;align-items:center;gap:8px;border:0;background:transparent;cursor:pointer;color:var(--muted);padding:4px 2px;font-size:.9em}
+.toggle i{width:36px;height:22px;border-radius:999px;background:var(--border);position:relative;flex:none}
+.toggle i::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--muted)}
+.toggle[aria-checked="true"] i{background:color-mix(in srgb,var(--ok) 55%,transparent)}
+.toggle[aria-checked="true"] i::after{left:17px;background:var(--panel2)}
+.pills{display:inline-flex;background:var(--panel2);border:1px solid var(--border);border-radius:999px;padding:3px;flex:none}
+.pills button{border:0;background:transparent;border-radius:999px;padding:4px 10px;cursor:pointer;font-size:.86em;color:var(--muted)}
+.pills button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.set input[type=range]{width:130px;accent-color:var(--accent);flex:none}
+.set input[type=color]{width:36px;height:28px;border:1px solid var(--border);border-radius:8px;background:none;padding:2px;flex:none}
+.set .num{width:70px;height:auto;display:block;background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:5px 8px;text-align:right;flex:none;font-family:var(--body);font-size:1em;color:var(--text)}
+.data-box{width:100%;min-height:90px;background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:10px;font-family:Consolas,monospace;font-size:.8em;margin-top:6px}
+.row-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:30;background:var(--panel2);border:1px solid var(--border);border-radius:999px;padding:8px 16px;box-shadow:var(--shadow);font-size:.9em;max-width:calc(100% - 32px)}
+
+@media (max-width:380px){.info{grid-template-columns:1fr}.seg button b{font-size:.95em}}
+body:not(.still) .seg button,body:not(.still) .btn,body:not(.still) .tick,body:not(.still) .toggle i,body:not(.still) .toggle i::after,body:not(.still) .icon-btn{transition:all var(--speed) ease}
+body:not(.still) .sheet{animation:rise calc(var(--speed) * 1.4) ease}
+@keyframes rise{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){*:not(.f2){animation:none!important;transition:none!important}}
+</style>
+
+<header class="top">
+  <div class="top-in">
+    <div class="brand">
+      <div><h1>Edzésnapló</h1><p class="sub">Felső/alsó · hétfő, kedd, csütörtök, péntek</p></div>
+      <button class="icon-btn" id="openSettings" type="button" aria-label="Testreszabás">
+        <svg class="i" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+      </button>
+    </div>
+    <nav class="seg" role="tablist" id="tabs" aria-label="Edzésnap"></nav>
+    <div class="prog" aria-live="polite"><div class="bar"><i id="progFill"></i></div><span><b id="progText">0/0</b> sorozat ma</span></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="dayhead"><h2 id="dayTitle"></h2><p id="dayNote"></p><div class="meta" id="dayMeta"></div></div>
+  <div class="list" id="list"></div>
+  <details class="rules" id="rules"><summary>Tippek és szabályok</summary>
+    <h3>Első alkalom a gépeken</h3>
+    <ul>
+      <li>Minden gépen van egy <b>matrica rajzzal</b>: megmutatja a mozdulatot és hogy melyik izmot edzi.</li>
+      <li>Az ülést, támlát, párnát egy <b>színes (gyakran sárga vagy piros) fogantyúval vagy kihúzható pöckkel</b> állítod. Ha billeg, nem kattant be.</li>
+      <li>A súlyt a <b>súlyoszlopba dugott tűvel</b> választod: minél lejjebb dugod, annál nehezebb.</li>
+      <li>Minden gépen <b>könnyű súllyal kezdj</b>, és nézd meg, jól ülsz-e. Az edzők és a recepció általában ingyen megmutatják a gépet: nyugodtan kérdezz.</li>
+      <li>A <b>Videó</b> gomb minden gyakorlatnál YouTube-on a helyes technikát keresi meg.</li>
+    </ul>
+    <h3>Szabályok</h3>
+    <ul>
+      <li><b>Bemelegítés:</b> 5 perc bicikli vagy futópad, aztán az első gyakorlat előtt 1 könnyű sorozat (kb. fele súly, 10 ismétlés). Ez nem számít bele a 3 sorozatba.</li>
+      <li><b>3 kemény sorozat</b> minden gyakorlatból, <b>8–12 ismétlés</b>. A végén maradjon <b>1–2 ismétlés a tankban</b>: még bírnád, de nem sokat.</li>
+      <li><b>Mikor nehezebb?</b> Minden sorozat után írd be a súlyt és az ismétlést, és nyomd meg a <b>pipát</b>: elmenti, és indítja a pihenőt. Ha üresen hagyod az ismétlést, a szürke célszámot menti. Ha minden sorozatban megvan a felső szám (pl. 12), legközelebb nehezebbet ajánl; ha nem, 1-gyel több ismétlést.</li>
+      <li><b>Pihenő:</b> 2 perc a nagy gyakorlatok után (első kettő), 90 mp a kicsik után. Az alsó sávon indítod.</li>
+      <li><b>Lassan lefelé:</b> 2–3 mp alatt engedd vissza a súlyt, ne essen vissza. Ez legalább annyit ér, mint a felfelé rész.</li>
+      <li><b>Miért 3 sorozat?</b> Már 1,5 hónapja edzel 3 sorozattal, ezt nem érdemes csökkenteni. A kutatás szerint kb. heti 4 kemény sorozat izomcsoportonként a minimum, és több sorozat több izmot hoz. A felső napokon 5–6 gyakorlat van: a mell heti kb. 12, a hát 9, a bicepsz 6 kemény sorozatot kap közvetlenül.</li>
+      <li><b>Hét:</b> hétfő, kedd, csütörtök, péntek. Szerda és hétvége pihenő. Ha kimarad egy nap, a következő alkalommal azt csináld, ami jönne; nem kell bepótolni.</li>
+      <li>Naponta: <b>130–140 g fehérje</b>, egy kicsivel több kaja, mint amit elégetsz, 8 óra alvás.</li>
+    </ul>
+    <p class="credit">Rajzok: Everkinetic, Wikimedia Commons (CC BY-SA 3.0).</p>
+  </details>
+  <p class="status" id="status"><span class="dot"></span><span id="statusText">Napló betöltése…</span></p>
+</main>
+
+<div class="dock" id="dock" aria-label="Pihenő időzítő">
+  <i class="dockbar" id="dockBar"></i>
+  <div class="dock-in">
+    <div class="label">Pihenő</div>
+    <button class="btn" id="tShort" type="button"></button>
+    <button class="btn" id="tLong" type="button"></button>
+    <div class="clock" id="clock" aria-live="polite">0:00</div>
+    <button class="btn" id="tStop" type="button">Állj</button>
+  </div>
+</div>
+
+<div class="scrim" id="scrim" hidden></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
+  <div class="sheet-in">
+    <div class="grab"></div>
+    <div class="sheet-top"><h2 id="sheetTitle">Testreszabás</h2><button class="btn" id="closeSettings" type="button" style="margin-left:auto">Kész</button></div>
+    <input class="search" id="search" type="search" placeholder="Beállítás keresése" aria-label="Beállítás keresése">
+    <div id="settingsRows"></div>
+  </div>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+/* ---------- plan ----------
+   Upper/lower, 4 days (Tue Upper A, Wed Lower A, Fri Upper B, Sat Lower B), 4 exercises (5 on upper days, Chris 12-01: chest/back felt too little) x 3 sets (Chris trains since mid-Oct at 3x8, so 3 sets, 2026-12-01).
+   Mostly machines (he doesn't know them yet), each with a how-to card: setup / movement / watch out.
+   Ids kept from the old plan where the exercise is the same, so old log entries still show.
+   X(id, muscle, hu, en, scheme, step type (u machine/cable, s dumbbell, l legs), what it looks like, pics, swap, [setup, movement, watch out]) */
+const M={chest:["Mell","Chest"],shoulders:["Váll","Shoulders"],biceps:["Bicepsz","Biceps"],quads:["Comb eleje","Quads"],
+  hams:["Comb hátulja","Hamstrings"],calves:["Vádli","Calves"],back:["Hát","Back"],triceps:["Tricepsz","Triceps"],abs:["Has","Abs"]};
+const P=(a,b)=>b?["pics/"+a,"pics/"+b]:["pics/"+a];
+const X=(id,m,hu,en,scheme,t,what,pics,alt,how)=>({id,m,hu,en,scheme,t,what,pics,alt,how});
+const A=(hu,en,what,pics)=>({hu,en,what,pics});
+const DAYS=[
+ {id:"tue",hu:"Hétfő",title:"Felső A",note:"Mell · Hát · Bicepsz",ex:[
+  X("chestpress","chest","Mellnyomó gép","Chest press machine","3 × 8–12","u",
+    "Ülős gép magas támlával, előtted mellmagasságban két fogantyú, amit előre tolsz.",P("Machine-bench-press-1.png","Machine-bench-press-2.png"),
+    A("Fekvenyomás kézisúlyzóval","Dumbbell bench press","Lapos padon fekve két kézisúlyzót nyomsz fel a mellkasod fölé.",P("Bench-press-1.png","Bench-press-2.png")),
+    ["Állítsd az ülést úgy, hogy a fogantyúk a mellbimbód vonalában legyenek, ne a vállad vagy a hasad előtt. Hát és fej a támlán, talp a földön.",
+     "Told előre a fogantyúkat, amíg a karod majdnem kinyúlik. 2–3 mp alatt engedd vissza, amíg a mellkasodban nyúlást érzel.",
+     "Ne told előre a vállad, ne emeld el a hátad a támlától, a csuklód maradjon egyenes. Fent ne csapd be a könyököd."]),
+  X("pulldown","back","Mellhez lehúzás","Lat pulldown","3 × 8–12","u",
+    "Ülős csigás gép: fent egy hosszú rúd lóg kábelen, előtted egy párna, ami lefogja a combodat.",P("Wide-grip-lat-pull-down-1.png","Wide-grip-lat-pull-down-2.png"),
+    A("Gépes húzódzkodás","Assisted pull-up machine","Térdelős vagy állós gép, ami segít felhúzni magad. Több súly = több segítség.",P("Pull-ups-1.png","Pull-ups-2.png")),
+    ["Állítsd a combpárnát úgy, hogy a combod szorosan alatta legyen. Állva fogd meg a rudat kicsit vállszélesnél szélesebben, tenyér előre, és ülj le vele.",
+     "Kicsit dőlj hátra, mellkas fel, és húzd a rudat a mellkasod tetejéhez: a könyököd megy le és hátra. Lassan engedd fel, amíg a karod kinyúlik és a hátad nyúlik.",
+     "Soha ne a tarkód mögé húzd. Ne lendíts a testeddel, ne rántsd, és ne dőlj hátra fekvésig."]),
+  X("inclinemach","chest","Ferde mellnyomó gép","Incline chest press machine","3 × 8–12","u",
+    "Olyan, mint a mellnyomó gép, de a fogantyúk felfelé-előre mennek. Főleg a felső mellet edzi.",P("Incline-chest-press-1.png","Incline-chest-press-2.png"),
+    A("Ferdepados nyomás kézisúlyzóval","Incline dumbbell press","Kb. 30°-ra döntött pad, két kézisúlyzó.",P("Hammer-grip-incline-bench-press-1.png","Hammer-grip-incline-bench-press-2.png")),
+    ["Ülés úgy, hogy a fogantyúk a mellkasod felső részénél, a kulcscsontod alatt legyenek. Hát a támlán, talp a földön.",
+     "Told fel-előre a fogantyúkat majdnem kinyújtott karig, aztán 2–3 mp alatt engedd vissza, amíg a mellkasod nyúlik.",
+     "Ne told előre a vállad, ne homoríts nagyot, ne csapd be fent a könyököd."]),
+  X("cablerow","back","Ülő evezés csigán","Seated cable row","3 × 8–12","u",
+    "Hosszú alacsony pad: ülsz, a lábad egy támaszon, előtted alacsonyan egy kábel V alakú fogantyúval.",P("Seated-cable-rows-1.png","Seated-cable-rows-2.png"),
+    A("Evezőgép mellkastámasszal","Chest-supported row machine","Ülős gép, a mellkasod a párnán, a fogantyúkat húzod hátra.",null),
+    ["Ülj le, talp a támaszon, térd kicsit hajlítva. Fogd meg a V fogantyút, ülj fel egyenesen, egyenes háttal.",
+     "Húzd a fogantyút a hasad felé (köldököd fölé), a könyököd a tested mellett megy hátra, a lapockáid összehúzódnak. Lassan engedd vissza, amíg a karod kinyúlik.",
+     "Ne görbítsd a hátad, és ne dőlj nagyon előre-hátra: a felsőtest szinte áll, a karod és a hátad dolgozik."]),
+  X("hammer","biceps","Kalapács bicepsz","Dumbbell hammer curl","3 × 8–12","s",
+    "Nem kell gép: két kézisúlyzó, tenyerek egymás felé (mintha két kalapácsot fognál).",P("Bicep-hammer-curl-1.png","Bicep-hammer-curl-2.png"),
+    A("Bicepsz hajlítás csigán","Standing cable curl","Alsó csiga, rövid rúd, tenyér felfelé.",P("Standing-biceps-curl-with-cable-1.png","Standing-biceps-curl-with-cable-2.png")),
+    ["Állj egyenesen, súlyzók a combod mellett, tenyerek egymás felé, könyök a tested mellett.",
+     "Hajlítsd fel a súlyzókat a vállad felé (egyszerre vagy felváltva), a tenyered végig befelé néz. Fent szorítsd meg, 2–3 mp alatt engedd le.",
+     "Ne hintázz a derekaddal, és ne told előre a könyököd. Ha hintázni kell, túl nehéz."])]},
+ {id:"wed",hu:"Kedd",title:"Alsó A",note:"Comb eleje · Comb hátulja · Vádli",ex:[
+  X("legpress","quads","Lábtoló gép","Leg press","3 × 8–12","l",
+    "Nagy, ferde gép: hátradöntött ülés, előtted egy nagy lap, amit a lábaddal tolsz el. Az ülés mellett oldalt biztonsági karok vannak.",P("Leg-press-1-1024x670.png","Leg-press-2-1024x670.png"),
+    A("Kehelyguggolás kézisúlyzóval","Goblet squat","Egy kézisúlyzót a mellkasod előtt tartasz és guggolsz.",P("Squats_using_dumbbells_1.png","Squats-using-dumbbells-2.png")),
+    ["Ülj be, hát és fenék a párnán. Talp a lap közepén, csípőszélességben. Told ki a lapot, és fordítsd ki az oldalsó biztonsági karokat: ez oldja ki a gépet.",
+     "Engedd le a lapot, amíg a térded kb. derékszögben hajlik, vagy addig, amíg a feneked még nem emelkedik el az üléstől. Told vissza a teljes talpaddal.",
+     "Fent ne nyújtsd ki teljesen, ne zárd be a térded. A térded ne dőljön befelé, a derekad ne gördüljön el az ülésről. Végén fordítsd vissza a biztonsági karokat."]),
+  X("legcurl","hams","Ülő combhajlító gép","Seated leg curl","3 × 8–12","u",
+    "Ülős gép két párnával: az egyik felülről lefogja a combodat, a másik a bokád mögött van.",P("Seated-leg-curl-1.png","Seated-leg-curl-2.png"),
+    A("Fekvő combhajlító gép","Lying leg curl","Hason fekve húzod a párnát a feneked felé.",P("Lying-leg-curl-machine-1.png","Lying-leg-curl-machine-2.png")),
+    ["Állítsd a támlát úgy, hogy a térded egy vonalban legyen a gép oldalán lévő kerek tengellyel (forgáspont). A combpárna szorosan rajtad, a bokapárna a bokád fölött.",
+     "Húzd a bokapárnát lefelé és hátra, amennyire tudod, egy pillanat szünet, aztán lassan engedd vissza.",
+     "Ne emeld el a feneked az üléstől, és ne engedd, hogy a súly visszacsapódjon."]),
+  X("legext","quads","Lábnyújtó gép","Leg extension","3 × 10–15","u",
+    "Ülős gép, a bokád előtt egy párna, amit előre-felfelé rúgsz. Gyakran ugyanaz a gép, mint a combhajlító.",P("Leg-extensions-1-672x1024.png","Leg-extensions-2-672x1024.png"),
+    A("Bolgár guggolás","Bulgarian split squat","Hátsó lábad egy padon, az első lábaddal guggolsz.",null),
+    ["Támla úgy, hogy a térded egy vonalban legyen a forgásponttal. A párna a bokád fölött, a sípcsontod alján. Fogd az ülés melletti fogantyúkat.",
+     "Nyújtsd ki a lábad majdnem egyenesre, fent 1 mp szorítás, 2–3 mp alatt vissza.",
+     "Ne rúgd fel lendülettel, és ne emelkedj fel az ülésből."]),
+  X("calfstand","calves","Álló vádliemelés gépen","Standing calf raise machine","3 × 12–15","l",
+    "Álló gép két vállpárnával, alattad egy kis perem, amire a lábad elejével állsz.",P("Standing-calf-raises-using-machine-1.png","Standing-calf-raises-using-machine-2.png"),
+    A("Vádlinyomás a lábtolón","Calf press on leg press","A lábtolón csak a lábujjad és a talpad eleje van a lap alján, bokából tolsz.",P("Calves-press-on-leg-machine-1.png","Calves-press-on-leg-machine-2.png")),
+    ["Állítsd a vállpárnák magasságát, hogy enyhén hajlított térddel bújj be alájuk. Talpad eleje a peremen, a sarkad lelóg.",
+     "Engedd le a sarkadat mélyre, amíg a vádlid nyúlik, 1 mp szünet, aztán emelkedj lábujjhegyre, amennyire csak tudsz.",
+     "Ne rugózz gyorsan. Lent állj meg egy pillanatra, ott dolgozik a legjobban."])]},
+ {id:"fri",hu:"Csütörtök",title:"Felső B",note:"Mell · Hát · Váll · Bicepsz · Tricepsz",ex:[
+  X("inclinedb","chest","Ferdepados nyomás kézisúlyzóval","Incline dumbbell press","3 × 8–12","s",
+    "Állítható pad kb. 30°-ra döntve (2. vagy 3. fokozat), két kézisúlyzó. Főleg a felső mellet edzi.",P("Hammer-grip-incline-bench-press-1.png","Hammer-grip-incline-bench-press-2.png"),
+    A("Ferde mellnyomó gép","Incline chest press machine","Az a gép, amit hétfőn is csinálsz: a fogantyúk felfelé-előre mennek.",P("Incline-chest-press-1.png","Incline-chest-press-2.png")),
+    ["Állítsd a támlát kb. 30°-ra (nem meredekebbre). Ülj le a súlyzókkal a combodon, dőlj hátra, és a térdeddel segítve emeld őket a vállad mellé.",
+     "Nyomd fel a súlyzókat a mellkasod fölé, majdnem kinyújtott karig, egymás felé közelítve. 2–3 mp alatt engedd vissza, amíg a mellkasod nyúlik.",
+     "A könyököd ne álljon teljesen oldalra (kb. 45°-ban a testedhez képest), a lapockáid maradjanak hátra húzva. A végén a súlyzókat a combodra tedd vissza, ne ejtsd le oldalra."]),
+  X("pullup","back","Gépes húzódzkodás","Assisted pull-up machine","3 × 8–12","u",
+    "Magas gép fent fogantyúkkal, alul egy párna vagy lap, amire térdelsz vagy állsz. A súly itt segít: minél több, annál könnyebb.",P("Pull-ups-1.png","Pull-ups-2.png"),
+    A("Mellhez lehúzás szűk fogással","Close-grip lat pulldown","A lehúzó gépen, V fogantyúval vagy tenyér feléd fogással.",P("Wide-grip-lat-pull-down-1.png","Wide-grip-lat-pull-down-2.png")),
+    ["Állítsd be a segítő súlyt (kezdd kb. a testsúlyod felével). Lépj fel, fogd meg a fogantyúkat vállszélesen, és térdelj vagy állj a párnára.",
+     "Húzd fel magad, amíg az állad a fogantyúk fölé ér: a könyököd megy le és hátra. Lassan engedd le magad, amíg a karod kinyúlik.",
+     "Ne rugózz alul. Ha könnyű, vegyél le segítő súlyt; ha nehéz, tegyél rá. Lelépés előtt fogd meg erősen a fogantyút."]),
+  X("fly","chest","Tárogatás gépen (pec deck)","Pec deck / butterfly machine","3 × 10–15","u",
+    "Ülős gép magas támlával, két kar vagy fogantyú oldalt, amit ölelő mozdulattal hozol össze magad előtt.",P("Butterfly-machine-1.png","Butterfly-machine-2.png"),
+    A("Tárogatás kézisúlyzóval","Dumbbell fly","Padon fekve, enyhén hajlított karral nyitod és zárod a súlyzókat.",P("Dumbbell-flys-1.png","Dumbbell-flys-2.png")),
+    ["Ülés úgy, hogy a fogantyúk mellmagasságban legyenek. Hát a támlán. Ha állítható, a kezdő állásban a karod ne menjen a tested síkja mögé.",
+     "Enyhén hajlított könyökkel hozd össze a fogantyúkat magad előtt, mintha egy nagy fát ölelnél. 1 mp szorítás, aztán lassan nyisd ki, amíg a mellkasod nyúlik.",
+     "Ne told előre a vállad, és ne nyiss túl hátra. A könyököd szöge végig ugyanaz marad, nem nyomás, hanem ölelés."]),
+  X("lateral","shoulders","Oldalemelés gépen","Lateral raise machine","3 × 12–15","u",
+    "Ülős gép: a karod külső oldalán (könyöknél) egy-egy párna, amit oldalra emelsz. A rajz súlyzóval mutatja, a mozdulat ugyanaz.",P("Dumbbell-lateral-raises-1.png","Dumbbell-lateral-raises-2.png"),
+    A("Oldalemelés kézisúlyzóval","Dumbbell lateral raise","Állva, két könnyű kézisúlyzó (4–6 kg), karok oldalra vállmagasságig.",P("Dumbbell-lateral-raises-1.png","Dumbbell-lateral-raises-2.png")),
+    ["Ülés úgy, hogy a vállad egy vonalban legyen a gép forgáspontjával (a kerek tengely a karok mellett). Mellkas a párnán vagy hát a támlán, a párnák a könyököd külső oldalán.",
+     "Emeld a könyöködet oldalra vállmagasságig, fent 1 mp tartás, aztán 2–3 mp alatt engedd vissza.",
+     "Ez a gép gyorsan éget, ezért itt a könnyebb súly a jó. Ne húzd fel a vállad a füled felé, és ne rántsd fel. Ha a 12. ismétlés nem megy szépen, vegyél le súlyt."]),
+  X("cablecurl","biceps","Bicepsz hajlítás csigán","Standing cable curl","3 × 10–15","u",
+    "Csigás torony: álló keret kábellel, aminek a magasságát állítani lehet. Alulra egy rövid egyenes rudat akasztasz.",P("Standing-biceps-curl-with-cable-1.png","Standing-biceps-curl-with-cable-2.png"),
+    A("Bicepsz gép (Scott)","Preacher curl machine","Ülős gép, a karod egy ferde párnán, a fogantyút hajlítod fel.",P("Preacher-curl-with-machine-1.png","Preacher-curl-with-machine-2.png")),
+    ["Tedd a csigát a legalsó állásba, akassz rá rövid rudat. Fogd tenyérrel felfelé, vállszélességben, és lépj egyet hátra.",
+     "A könyököd a tested mellett marad. Hajlítsd fel a rudat a vállad felé, fent szorítsd meg, 2–3 mp alatt engedd le, amíg a karod kinyúlik.",
+     "Ne hintázz a derekaddal, és ne told előre a könyököd. Ha hintázni kell, túl nehéz."]),
+  X("pushdown","triceps","Tricepsz letolás csigán","Cable triceps pushdown","3 × 10–15","u",
+    "Csigás torony, a kábel fent van, rajta egy rövid rúd vagy kötél.",P("Triceps-pushdown-with-cable-1.png","Triceps-pushdown-with-cable-2.png"),
+    A("Tricepsz gép","Triceps extension machine","Ülős gép, könyök a párnán, a fogantyút lefelé-előre nyújtod.",P("Triceps-extensions-using-machine-1.png","Triceps-extensions-using-machine-2.png")),
+    ["Csiga a legfelső állásba, rövid rúd rá. Fogd tenyérrel lefelé, állj közel, és dőlj kicsit előre.",
+     "A könyököd a tested mellé szorítva marad. Told le a rudat, amíg a karod egyenes, aztán lassan engedd vissza, amíg az alkarod kicsit a vízszintes fölé ér.",
+     "Csak az alkarod mozog. Ne mozogjon a vállad és a könyököd, és ne a testsúlyoddal told le."])]},
+ {id:"sat",hu:"Péntek",title:"Alsó B",note:"Comb eleje · Comb hátulja · Vádli · Has",ex:[
+  X("hacksquat","quads","Hack guggoló gép","Hack squat machine","3 × 8–12","l",
+    "Ferde gép: a hátad egy döntött támlán, két párna a válladon, a lábad egy nagy ferde lapon. A guggolás biztonságos gépes változata.",P("Hack-squat-machine-1.png"),
+    A("Guggolás Smith gépen","Smith machine squat","Smith gép (sínen futó rúd), rúd a hátadon, guggolsz. Vagy csináld még egyszer a lábtolót.",P("Squats-1.png","Squats-2.png")),
+    ["Lépj be, hát a támlán, a vállpárnák a válladon. Talp a lap közepén, vállszélességben. Állj fel, és oldd ki a biztonsági kart (oldalt egy fogantyú).",
+     "Guggolj le, amíg a combod kb. párhuzamos a lappal, vagy amíg a hátad még a támlán marad. Told fel a teljes talpaddal.",
+     "A sarkad ne emelkedjen el, a térded ne dőljön befelé, fent ne zárd be a térded. Végén zárd vissza a biztonsági kart."]),
+  X("dbrdl","hams","Román felhúzás kézisúlyzóval","Dumbbell Romanian deadlift","3 × 8–12","s",
+    "Nem kell gép: két kézisúlyzó. A rajz rúddal mutatja, a mozdulat ugyanaz. Kezdd könnyen (2 × 10 kg).",P("Romanian-dead-lift-1.png","Romanian-dead-lift-2.png"),
+    A("Román felhúzás Smith gépen","Smith machine Romanian deadlift","Ugyanez a sínen futó rúddal.",P("Smith-machine-dead-lifts-1.png","Smith-machine-dead-lifts-2.png")),
+    ["Állj csípőszélességben, súlyzók a combod előtt, a térded kicsit hajlítva, és végig így marad.",
+     "Told hátra a csípődet, mintha a fenekeddel csuknál be egy ajtót. A súlyzók a combod mentén csúsznak le kb. a sípcsontod közepéig, amíg a combod hátulja erősen nyúlik. Aztán told előre a csípőd és állj fel.",
+     "A hátad mindig egyenes maradjon, soha ne görbüljön. Ez nem guggolás. Csak addig menj le, ameddig a hátad egyenes marad."]),
+  X("calfseat","calves","Ülő vádliemelés gép","Seated calf raise machine","3 × 12–15","l",
+    "Ülős gép, egy párna a combod elején a térded fölött, alattad egy perem a lábadnak.",P("Seated-calf-raise-1.gif","Seated-calf-raise-2.gif"),
+    A("Ülő vádli kézisúlyzóval","Seated dumbbell calf raise","Padon ülve, kézisúlyzó a térdeden, lábujjad egy tárcsán.",P("Seated_one_leg_calf_raise_with_dumbbell_2.png")),
+    ["Párna szorosan a combodon, a térded fölött. A talpad eleje a peremen. Emeld meg kicsit, és told el a biztonsági kart.",
+     "Engedd le a sarkad mélyre, 1 mp szünet, aztán emelkedj lábujjhegyre, amennyire tudsz.",
+     "Ne rugózz. Lent állj meg egy pillanatra."]),
+  X("abcrunch","abs","Hasprés gép","Ab crunch machine","3 × 10–15","u",
+    "Ülős gép: a mellkasodon egy párna vagy a fejed mellett két fogantyú, a lábad hengerek alatt. Ha nincs ilyen gép: térdelős csigás hasprés kötéllel.",P("Seated-ab-crunch-1.gif","Seated-ab-crunch-2.gif"),
+    A("Csigás hasprés","Cable crunch","Felső csiga előtt térdelve a kötelet a fejed mellett tartod, és lehajolsz.",P("Seated-ab-crunch-with-cable-1.png","Seated-ab-crunch-with-cable-2.png")),
+    ["Ülés úgy, hogy a párna vagy a fogantyúk a mellkasod tetejénél vagy a vállad mellett legyenek. Lábad a hengerek alatt.",
+     "Görbítsd előre a felsőtested, mintha a bordáidat a csípődhöz húznád. 1 mp szorítás, lassan vissza.",
+     "Ne a karoddal húzd, és ne lendítsd. A hasadnak kell dolgoznia."])]}
+];
+
+/* ---------- settings (one object, defaults in one place) ---------- */
+const DEFAULTS={theme:"auto",accent:"",bg:"",panel:"",text:"",radius:14,fontSize:15,density:"cozy",
+  headFont:"serif",animations:true,speed:1,timerShort:90,timerLong:120,timerPos:"bottom",
+  showRules:true,showLast:true,suggestNext:true,stepUpper:2.5,stepSmall:1,stepLegs:5,openOn:"today",vibrate:true,
+  showEnglish:true,showWhat:true,showHow:true,showPics:true,picSize:180,showVideo:true,videoLang:"hu",swaps:{}};
+let S=Object.assign({},DEFAULTS,{swaps:{}});
+function loadLocalSettings(){try{Object.assign(S,JSON.parse(localStorage.getItem("gymlog-settings")||"{}"))}catch(e){}if(!S.swaps||typeof S.swaps!=="object")S.swaps={}}
+let saveSettingsRemote=null,settingsTimer=null;
+function setSetting(k,v){S[k]=v;applySettings();try{localStorage.setItem("gymlog-settings",JSON.stringify(S))}catch(e){}
+  clearTimeout(settingsTimer);if(saveSettingsRemote)settingsTimer=setTimeout(()=>saveSettingsRemote(S).catch(()=>{}),600)}
+function applySettings(){
+  const b=document.body;b.classList.toggle("dark",S.theme==="dark");b.classList.toggle("paper",S.theme==="paper");
+  b.classList.toggle("still",!S.animations);
+  for(const [k,v] of [["--accent",S.accent],["--bg",S.bg],["--panel",S.panel],["--text",S.text]]){
+    if(S.theme==="custom"&&v)b.style.setProperty(k,v);else b.style.removeProperty(k)}
+  if(S.theme==="custom"&&S.panel)b.style.setProperty("--panel2",`color-mix(in srgb,${S.panel} 85%,${S.text||"#ece5d8"} 6%)`);else b.style.removeProperty("--panel2");
+  b.style.setProperty("--radius",S.radius+"px");b.style.setProperty("--fs",S.fontSize+"px");b.style.setProperty("--pich",S.picSize+"px");
+  b.style.setProperty("--pad",{compact:"12px",cozy:"16px",roomy:"20px"}[S.density]||"16px");
+  b.style.setProperty("--speed",(0.18/S.speed).toFixed(3)+"s");
+  b.style.setProperty("--head",S.headFont==="sans"?"var(--body)":'"Barlow Condensed","Arial Narrow","Roboto Condensed",sans-serif');
+  $("#rules").hidden=!S.showRules;
+  const dock=$("#dock");if(S.timerPos==="top"){dock.style.top="0";dock.style.bottom="auto";dock.style.borderTop="0";dock.style.borderBottom="1px solid var(--border)";dock.style.paddingTop="calc(10px + env(safe-area-inset-top,0px))";$(".wrap").style.paddingBlock="90px 40px"}
+  else{dock.style.cssText="";$(".wrap").style.paddingBlock=""}
+  dock.hidden=S.timerPos==="hidden";
+  $("#tShort").textContent=fmtSec(S.timerShort);$("#tLong").textContent=fmtSec(S.timerLong);
+  renderDay();
+}
+
+/* ---------- log ---------- */
+const $=s=>document.querySelector(s);
+let log={},save=null,current="tue";
+// day ids are old names (kept so saved state still works): tue=Mon Upper A, wed=Tue Lower A, fri=Thu Upper B, sat=Fri Lower B (Chris 12-02: no weekends)
+// on a rest day open the next gym day
+function todayDay(){return ["tue","tue","wed","fri","fri","sat","tue"][new Date().getDay()]}
+function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function fmtDate(s){const p=s.split("-");return p[1]+"."+p[2]+"."}
+function fmtSec(n){n=+n||0;return Math.floor(n/60)+":"+String(n%60).padStart(2,"0")}
+function stepFor(t){return t==="l"?+S.stepLegs:t==="u"?+S.stepUpper:t==="s"?+S.stepSmall:0}
+function r1(n){return Math.round(n*10)/10}
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function svgIcon(d){const s=document.createElementNS("http://www.w3.org/2000/svg","svg");s.setAttribute("viewBox","0 0 24 24");s.setAttribute("class","i");s.setAttribute("aria-hidden","true");
+  for(const p of d){const e=document.createElementNS("http://www.w3.org/2000/svg",p[0]);for(const k in p[1])e.setAttribute(k,p[1][k]);s.append(e)}return s}
+const ICON_PLAY=[["circle",{cx:12,cy:12,r:9}],["path",{d:"M10 8.5l5.5 3.5-5.5 3.5z"}]];
+const ICON_CHECK=[["path",{d:"M5 12.5l4.5 4.5L19 7.5"}]];
+function range(x){const m=String(x.scheme).match(/(\d+)\s*×\s*(\d+)(?:–(\d+))?/);return m?{sets:+m[1],lo:+m[2],hi:+(m[3]||m[2])}:{sets:3,lo:8,hi:12}}
+function entries(id){return (log[id]&&log[id].entries)||[]}
+function entryToday(id){const e=entries(id),l=e[e.length-1];return l&&l.date===today()?l:null}
+function lastBefore(id){const e=entries(id).filter(x=>x.date!==today());return e[e.length-1]||null}
+// sets -> n slots. Stored as [{i,kg,reps}] (no nulls in arrays); 12-02 format was an array with nulls; before that one kg + "hit"
+function slots(en,n){const a=Array(n).fill(null);if(!en)return a;
+  if(en.sets)en.sets.forEach((s,k)=>{if(!s)return;const i=s.i!=null?s.i:k;if(i<n)a[i]={kg:s.kg,reps:s.reps}});
+  else for(let k=0;k<n;k++)a[k]={kg:en.kg,reps:null};
+  return a}
+const drafts={},pending={},queue={};
+function logOnly(){const o={};for(const k in log)if(log[k]&&Array.isArray(log[k].entries))o[k]=log[k];return o}
+// pasted backup = untrusted text: keep only well-formed entries; same date -> the pasted one wins
+function mergeLog(data){const out={};if(!data||typeof data!=="object")return out;
+  const num=v=>typeof v==="number"&&isFinite(v)&&v>=0&&v<2000?v:0;
+  for(const id of Object.keys(data)){if(!/^[a-z0-9_]{1,40}$/i.test(id)||!data[id]||!Array.isArray(data[id].entries))continue;
+    const clean=data[id].entries.filter(e=>e&&typeof e.date==="string"&&/^\d{4}-\d\d-\d\d$/.test(e.date)).map(e=>{
+      const c={date:e.date,kg:num(e.kg),hit:!!e.hit};
+      if(Array.isArray(e.sets))c.sets=e.sets.filter(x=>x&&typeof x==="object").slice(0,10).map((x,k)=>({i:Number.isInteger(x.i)&&x.i>=0&&x.i<10?x.i:k,kg:num(x.kg),reps:Math.round(num(x.reps))}));
+      return c});
+    if(!clean.length)continue;
+    const byDate={};for(const e of entries(id))byDate[e.date]=e;for(const e of clean)byDate[e.date]=e;
+    out[id]={entries:Object.values(byDate).sort((a,b)=>a.date<b.date?-1:1).slice(-60)}}
+  return out}
+function curId(x){return S.swaps[x.id]?x.id+"_alt":x.id}
+function doneCount(x){const en=entryToday(curId(x));return en&&en.sets?slots(en,range(x).sets).filter(Boolean).length:0}
+function dayDone(d){return d.ex.every(x=>doneCount(x)>=range(x).sets)}
+// what to aim for today, from last session: all sets at the top of the range -> add weight, else +1 rep per set
+function target(x,id){const r=range(x),last=lastBefore(id),sl=slots(last,r.sets),ls=sl.filter(Boolean),step=stepFor(x.t);
+  if(!ls.length)return {kg:"",reps:Array(r.sets).fill(r.lo),text:"Első alkalom: olyan súly, amivel "+r.lo+"–"+r.hi+" ismétlés megy, és az utolsó 1–2 már nehéz."};
+  const kg=Math.max(...ls.map(s=>+s.kg||0));
+  const hitAll=last.sets?ls.length>=r.sets&&ls.every(s=>(s.reps||0)>=r.hi):!!last.hit;
+  if(hitAll&&step&&kg)return {kg:r1(kg+step),reps:Array(r.sets).fill(r.lo),up:true,text:"Múltkor minden sorozatban megvolt a "+r.hi+". Ma emelj: "+r1(kg+step)+" kg, cél legalább "+r.lo+"."};
+  const reps=Array.from({length:r.sets},(_,k)=>{const s=sl[k];return s&&s.reps?Math.min(r.hi,s.reps+1):r.lo});
+  return {kg:kg||"",reps,text:"Ma: "+(kg?kg+" kg":"ugyanaz a súly")+", próbálj 1-gyel többet: "+reps.join(" / ")+" ismétlés."}}
+const ICON_SWAP=[["path",{d:"M7 7h11l-3-3M17 17H6l3 3"}]];
+function videoUrl(hu,en){const q=S.videoLang==="en"?en+" proper form":hu+" helyes technika";return "https://www.youtube.com/results?search_query="+encodeURIComponent(q)}
+
+function renderTabs(){
+  const t=$("#tabs");t.textContent="";
+  for(const d of DAYS){
+    const fin=dayDone(d),b=el("button",fin?"fin":null);b.type="button";b.setAttribute("role","tab");b.setAttribute("aria-selected",String(d.id===current));
+    b.append(el("span",null,(fin?"✓ ":"")+d.hu),el("b",null,d.title));
+    b.onclick=()=>{current=d.id;try{localStorage.setItem("gymlog-day",current)}catch(e){};renderTabs();renderDay()};t.append(b);
+  }
+}
+function renderDay(){
+  const day=DAYS.find(d=>d.id===current)||DAYS[0];current=day.id;
+  const total=day.ex.reduce((a,x)=>a+range(x).sets,0),done=day.ex.reduce((a,x)=>a+Math.min(doneCount(x),range(x).sets),0);
+  $("#dayTitle").textContent=day.title;$("#dayNote").textContent=day.hu+" · "+day.note;
+  const meta=$("#dayMeta");meta.textContent="";
+  // about 2.5 min per set with rest, plus warm-up
+  [day.ex.length+" gyakorlat",total+" sorozat","kb. "+(Math.round((total*2.5+8)/5)*5)+" perc"].forEach(t=>meta.append(el("span",null,t)));
+  $("#progText").textContent=done+"/"+total;$("#progFill").style.width=(total?done/total*100:0)+"%";
+  const list=$("#list");list.textContent="";
+  let currentMarked=false;
+  day.ex.forEach((x,n)=>{
+    const swapped=!!S.swaps[x.id];const cur=swapped?x.alt:x;const id=curId(x);
+    const r=range(x),last=lastBefore(id),tg=target(x,id),now=entryToday(id),nowSets=now&&now.sets?slots(now,r.sets):Array(r.sets).fill(null);
+    const isDone=nowSets.filter(Boolean).length>=r.sets;
+    const card=el("article","ex");
+    if(isDone)card.classList.add("done");else if(!currentMarked){card.classList.add("current");currentMarked=true}
+    const hd=el("div","exhead");
+    const ti=el("div","title");ti.append(el("h3",null,cur.hu));
+    const sub=el("div","sub");const mg=M[x.m];if(mg)sub.append(el("span","chip",mg[0]));if(S.showEnglish)sub.append(el("span","en",cur.en));ti.append(sub);
+    const sc=el("div","scheme",x.scheme);sc.append(el("small",null,"sorozat × ism."));
+    hd.append(el("div","num",String(n+1)),ti,sc);card.append(hd);
+    const info=el("div","info");
+    if(S.showLast){const d=el("div");d.append(el("small",null,last?"Múltkor · "+fmtDate(last.date):"Múltkor"),
+        el("b",null,last?(last.sets?slots(last,r.sets).filter(Boolean).map(s=>(s.kg||0)+"×"+(s.reps||"?")).join(" · "):(last.kg||0)+" kg"):"Még nincs bejegyzés"));info.append(d)}
+    if(S.suggestNext){const d=el("div","target"+(tg.up?" up":""));d.append(el("small",null,tg.up?"Ma · emelj":"Ma"),el("b",null,tg.text));info.append(d)}
+    if(info.children.length===1)info.classList.add("solo");
+    if(info.children.length)card.append(info);
+    // set grid: kg, reps, tick. Ticking saves the set (and starts the rest timer).
+    const sets=el("div","sets");const sh=el("div","sethead");["Sor.","kg","Ismétlés",""].forEach(t=>sh.append(el("span",null,t)));sets.append(sh);
+    for(let k=0;k<r.sets;k++){
+      const s=nowSets[k],sr=el("div","setrow"+(s?" done":""));
+      const dk=id+":"+k,dr=drafts[dk]||{};
+      const kg=el("input");kg.type="number";kg.inputMode="decimal";kg.step="0.5";kg.min="0";kg.id="kg-"+dk;kg.setAttribute("aria-label",(k+1)+". sorozat súly kg");
+      const prevKg=k>0&&nowSets[k-1]?nowSets[k-1].kg:"";kg.value=s?s.kg:(dr.kg!=null?dr.kg:(prevKg||tg.kg));kg.placeholder="–";
+      kg.oninput=()=>{(drafts[dk]=drafts[dk]||{}).kg=kg.value};
+      const rp=el("input");rp.type="number";rp.inputMode="numeric";rp.min="0";rp.step="1";rp.id="rp-"+dk;rp.setAttribute("aria-label",(k+1)+". sorozat ismétlés");
+      rp.value=s?s.reps:(dr.reps!=null?dr.reps:"");rp.placeholder=String(tg.reps[k]||r.lo);
+      rp.oninput=()=>{(drafts[dk]=drafts[dk]||{}).reps=rp.value};
+      const f1=el("label","field");f1.append(kg,el("em",null,"kg"));
+      const f2=el("label","field");f2.append(rp,el("em",null,"ism."));
+      const t=el("button","tick");t.type="button";t.setAttribute("aria-pressed",String(!!s));t.setAttribute("aria-label",(k+1)+". sorozat kész");t.append(svgIcon(ICON_CHECK));
+      t.onclick=()=>{
+        const base=entryToday(id),sl=base&&base.sets?slots(base,r.sets):Array(r.sets).fill(null);
+        if(sl[k])sl[k]=null;
+        else{const kv=parseFloat(String(kg.value).replace(",","."));const rv=parseInt(rp.value||rp.placeholder,10);
+          sl[k]={kg:isFinite(kv)?kv:0,reps:isFinite(rv)?rv:0};delete drafts[dk];
+          if(sl.filter(Boolean).length<r.sets)startTimer(n<2?+S.timerLong:+S.timerShort)}
+        const got=sl.map((v,i)=>v&&{i,kg:v.kg,reps:v.reps}).filter(Boolean);
+        const entry={date:today(),sets:got,kg:got.length?Math.max(...got.map(v=>v.kg)):0,hit:got.length>=r.sets&&got.every(v=>v.reps>=r.hi)};
+        const prev=log[id],body={entries:entries(id).filter(e=>e.date!==entry.date).concat(entry).slice(-60)};
+        log[id]=body;pending[id]=(pending[id]||0)+1;renderTabs();renderDay();
+        queue[id]=(queue[id]||Promise.resolve()).then(()=>save(id,body))
+          .catch(()=>{log[id]=prev;renderTabs();renderDay();toast("Nem sikerült menteni. Nézd meg a netet, és próbáld újra.")})
+          .then(()=>{pending[id]--});
+      };
+      sr.append(el("span","n",String(k+1)),f1,f2,t);sets.append(sr);
+    }
+    card.append(sets);
+    // machine pictures and how-to fold away; open by itself the first time
+    const tech=el("details","tech");if(!entries(id).length)tech.open=true;tech.append(el("summary",null,"Gép és technika"));
+    if(mg){const mu=el("div","muscle");mu.append(el("span","chip",mg[0]),el("span","en",mg[1]));tech.append(mu)}
+    const pp=(swapped?cur.pics:x.pics)||[];
+    if(S.showPics&&pp.length){const p=el("div","pic");const st=el("div","stack");
+      const im=el("img");im.src=pp[0];im.alt=cur.hu+" rajz";im.onerror=()=>p.remove();st.append(im);
+      if(pp[1]){const im2=el("img","f2");im2.src=pp[1];im2.alt="";im2.onerror=()=>im2.remove();st.append(im2)}
+      p.append(st);tech.append(p)}
+    if(S.showWhat){const w=el("div","what"+(swapped?" swapped":""));w.append(el("b",null,swapped?"Helyettesítő: ":"Hogy néz ki: "),cur.what);tech.append(w)}
+    if(S.showHow&&!swapped&&x.how){const h=el("div","how");
+      [["Beállítás",x.how[0]],["Mozdulat",x.how[1]],["Figyelj",x.how[2],"warn"]].forEach(([l,tx,c])=>{const d=el("div",c);d.append(el("b",null,l),el("span",null,tx));h.append(d)});
+      tech.append(h)}
+    const tools=el("div","tools");
+    if(S.showVideo){const a=el("a","link");a.href=videoUrl(cur.hu,cur.en);a.target="_blank";a.rel="noopener";a.append(svgIcon(ICON_PLAY),el("span",null,"Videó a technikáról"));tools.append(a)}
+    const sw=el("button","link");sw.type="button";sw.setAttribute("aria-pressed",String(swapped));
+    sw.append(svgIcon(ICON_SWAP),el("span",null,swapped?"Vissza: "+x.hu:"Foglalt / nincs ilyen gép"));
+    sw.onclick=()=>{const s2=Object.assign({},S.swaps);if(swapped)delete s2[x.id];else s2[x.id]=1;setSetting("swaps",s2)};
+    tools.append(sw);tech.append(tools);card.append(tech);
+    list.append(card);
+  });
+}
+function setStatus(text,ok){$("#statusText").textContent=text;$("#status").classList.toggle("ok",!!ok)}
+let toastT=null;function toast(t){const e=$("#toast");e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,2600)}
+
+/* storage: private per-person db rows, this device as fallback */
+function localSave(id,body){try{const all=JSON.parse(localStorage.getItem("gymlog")||"{}");all[id]=body;localStorage.setItem("gymlog",JSON.stringify(all))}catch(e){}return Promise.resolve()}
+function useLocal(msg){try{log=JSON.parse(localStorage.getItem("gymlog")||"{}")}catch(e){log={}}save=localSave;setStatus(msg,false);renderDay()}
+async function boot(){
+  loadLocalSettings();
+  let remembered=null;try{remembered=localStorage.getItem("gymlog-day")}catch(e){}
+  current=S.openOn==="last"&&remembered?remembered:todayDay();
+  renderTabs();applySettings();buildSettings();save=localSave;
+  const c=window.claude;
+  if(!c||!c.use){useLocal("Mentve a telefonodon · csak te látod");return}
+  const [db,user]=await Promise.all([c.use("db"),c.use("user")]);
+  const uid=user?await user.id():null;
+  if(!db||!uid){useLocal("Csak ezen az eszközön mentődik (jelentkezz be a telefon–PC szinkronhoz)");return}
+  const col=db.collection("data/users/"+uid);
+  save=(id,body)=>col.doc(id).set(body);
+  saveSettingsRemote=s=>col.doc("_settings").set({value:JSON.stringify(s)});
+  const timer=setTimeout(()=>setStatus("Még tölt a napló…",false),10000);
+  let gotSettings=false;
+  col.onSnapshot(snap=>{
+    clearTimeout(timer);const next={};
+    for(const d of snap.docs){if(!d.exists)continue;
+      if(d.id==="_settings"){if(!gotSettings){gotSettings=true;try{Object.assign(S,JSON.parse(d.data().value));if(!S.swaps||typeof S.swaps!=="object")S.swaps={};applySettings();buildSettings()}catch(e){}}continue}
+      next[d.id]=d.data()}
+    for(const k in pending)if(pending[k]>0&&log[k])next[k]=log[k];
+    log=next;setStatus("Szinkronizálva · csak te látod",true);renderTabs();renderDay();
+  },err=>{clearTimeout(timer);setStatus("Nem sikerült betölteni a naplót ("+(err&&err.code||"hiba")+"). Nyisd meg újra az oldalt.",false)});
+}
+
+/* ---------- settings sheet ---------- */
+const ROWS=[
+ ["Téma"],
+ ["theme","Téma","Az Auto a telefonodat vagy a gépedet követi","pills",[["auto","Auto"],["dark","Sötét"],["paper","Papír"],["custom","Saját"]]],
+ ["accent","Kiemelő szín","Csak saját témánál","color","#efe6d2"],
+ ["bg","Háttér","Csak saját témánál","color","#121110"],
+ ["panel","Panel szín","Csak saját témánál","color","#181715"],
+ ["text","Szöveg szín","Csak saját témánál","color","#ece5d8"],
+ ["Kinézet"],
+ ["radius","Lekerekítés","Sorok, gombok, panelek","range",[4,22,1,"px"]],
+ ["fontSize","Betűméret","Az egész oldal","range",[12,18,1,"px"]],
+ ["density","Sűrűség","Hely a gyakorlat sorokban","pills",[["compact","Szűk"],["cozy","Kényelmes"],["roomy","Tágas"]]],
+ ["headFont","Számok és címek","A keskeny sport betű az alap","pills",[["serif","Sport"],["sans","Sima"]]],
+ ["Mozgás"],
+ ["animations","Animációk","Áttűnések és csúszások","switch"],
+ ["speed","Animáció sebesség","Nagyobb = gyorsabb","range",[0.5,2,0.25,"×"]],
+ ["Gyakorlatok"],
+ ["showEnglish","Angol név mutatása","A magyar név mellett, kisebben","switch"],
+ ["showPics","Rajzok mutatása","Kép a gyakorlatról és a gépről","switch"],
+ ["picSize","Rajz mérete","Maximális magasság","range",[100,320,20,"px"]],
+ ["showWhat","Gép leírása","Hogy néz ki a gép vagy eszköz","switch"],
+ ["showHow","Hogyan csináld","Beállítás, mozdulat, mire figyelj","switch"],
+ ["showVideo","Videó gomb","YouTube keresés a helyes technikára","switch"],
+ ["videoLang","Videók nyelve","Magyar videókból kevesebb van","pills",[["hu","Magyar"],["en","Angol"]]],
+ ["_swaps","Helyettesítések törlése","Minden gyakorlat vissza az eredetire","reset-swaps"],
+ ["Pihenő időzítő"],
+ ["timerShort","Rövid időzítő","Kis gyakorlatok (másodperc)","number",[15,600]],
+ ["timerLong","Hosszú időzítő","Nagy gyakorlatok (másodperc)","number",[15,600]],
+ ["timerPos","Időzítő helye","Hol legyen a sáv","pills",[["bottom","Lent"],["top","Fent"],["hidden","Rejtve"]]],
+ ["vibrate","Rezgés a végén","Ha a telefon tudja","switch"],
+ ["Napló"],
+ ["showLast","Múltkori sorozatok","Súly × ismétlés a legutóbbi edzésről","switch"],
+ ["suggestNext","Mai cél","Nehezebb súly vagy +1 ismétlés a múltkori alapján","switch"],
+ ["stepUpper","Lépés: gépek, csiga","Ennyi kg-ot ad hozzá","number",[0,20]],
+ ["stepSmall","Lépés: kézisúlyzó","Ennyi kg-ot ad hozzá","number",[0,20]],
+ ["stepLegs","Lépés: láb","Ennyi kg-ot ad hozzá","number",[0,40]],
+ ["showRules","Szabályok mutatása","A tippek a lista alatt","switch"],
+ ["openOn","Megnyitáskor","Melyik nap jelenjen meg","pills",[["today","Mai nap"],["last","Utoljára nézett"]]],
+ ["Adatok"],
+ ["_log","Napló mentése","Másold ki a naplót, vagy töltsd be egy másik eszközről kimásoltat","logdata"],
+ ["_data","Beállítások mentése","Másold ki vagy illessz be beállításokat","data"]
+];
+function buildSettings(){
+  const box=$("#settingsRows");box.textContent="";
+  for(const r of ROWS){
+    if(r.length===1){box.append(el("div","sec",r[0]));continue}
+    const [k,label,hint,kind,opt]=r;const row=el("div","set");row.dataset.q=(label+" "+hint).toLowerCase();
+    const l=el("div","lbl");l.append(el("div",null,label),el("small",null,hint));row.append(l);
+    if(kind==="pills"){const p=el("div","pills");if(k==="theme")p.id="themePills";for(const [v,t] of opt){const b=el("button",null,t);b.type="button";b.dataset.v=v;b.setAttribute("aria-pressed",String(S[k]===v));
+        b.onclick=()=>{setSetting(k,v);for(const x of p.children)x.setAttribute("aria-pressed",String(x===b))};p.append(b)}row.append(p)}
+    else if(kind==="switch"){const t=el("button","toggle");t.type="button";t.setAttribute("role","switch");t.setAttribute("aria-label",label);t.setAttribute("aria-checked",String(!!S[k]));t.append(el("i"));
+        t.onclick=()=>{const v=!S[k];setSetting(k,v);t.setAttribute("aria-checked",String(v))};row.append(t)}
+    else if(kind==="range"){const [mn,mx,st,u]=opt;const w=el("div");w.style.cssText="display:flex;align-items:center;gap:8px";const o=el("small",null,S[k]+u);o.style.color="var(--muted)";
+        const i=el("input");i.type="range";i.min=mn;i.max=mx;i.step=st;i.value=S[k];i.id="set-"+k;i.setAttribute("aria-label",label);
+        i.oninput=()=>{setSetting(k,+i.value);o.textContent=i.value+u};w.append(o,i);row.append(w)}
+    else if(kind==="color"){const i=el("input");i.type="color";i.id="set-"+k;i.value=S[k]||opt;i.setAttribute("aria-label",label);
+        i.oninput=()=>{if(S.theme!=="custom")setSetting("theme","custom");setSetting(k,i.value);const tp=$("#themePills");if(tp)for(const x of tp.children)x.setAttribute("aria-pressed",String(x.dataset.v==="custom"))};row.append(i)}
+    else if(kind==="number"){const i=el("input","num");i.type="number";i.min=opt[0];i.max=opt[1];i.step=k.startsWith("step")?"0.5":"5";i.value=S[k];i.id="set-"+k;i.setAttribute("aria-label",label);
+        i.onchange=()=>{const v=Math.min(opt[1],Math.max(opt[0],+i.value||0));i.value=v;setSetting(k,v)};row.append(i)}
+    else if(kind==="reset-swaps"){const b=el("button","btn","Törlés");b.type="button";b.onclick=()=>{setSetting("swaps",{});toast("Minden gyakorlat visszaállítva")};row.append(b)}
+    else if(kind==="logdata"){row.style.flexWrap="wrap";const wrapD=el("div");wrapD.style.width="100%";
+        const ta=el("textarea","data-box");ta.id="logJson";ta.setAttribute("aria-label","Napló szövegként");ta.placeholder="Ide illeszd be a kimásolt naplót";
+        const bs=el("div","row-btns");
+        const cp=el("button","btn","Napló kimásolása");cp.type="button";cp.onclick=async()=>{ta.value=JSON.stringify(logOnly());try{await navigator.clipboard.writeText(ta.value);toast("Napló kimásolva")}catch(e){ta.select();toast("Jelöld ki és másold")}};
+        const ap=el("button","btn","Beillesztett napló betöltése");ap.type="button";ap.onclick=async()=>{
+          let data;try{data=JSON.parse(ta.value)}catch(e){toast("Ez nem napló szöveg. Másold ki újra a Napló kimásolása gombbal.");return}
+          const merged=mergeLog(data);const ids=Object.keys(merged);if(!ids.length){toast("Nem találtam benne edzést.");return}
+          try{for(const id of ids){await save(id,merged[id]);log[id]=merged[id]}renderTabs();renderDay();toast("Napló betöltve: "+ids.length+" gyakorlat")}
+          catch(e){toast("Nem sikerült menteni. Próbáld újra.")}};
+        bs.append(cp,ap);wrapD.append(ta,bs);row.append(wrapD)}
+    else if(kind==="data"){row.style.flexWrap="wrap";const wrapD=el("div");wrapD.style.width="100%";
+        const ta=el("textarea","data-box");ta.id="settingsJson";ta.setAttribute("aria-label","Beállítások szövegként");ta.value=JSON.stringify(S,null,1);
+        const bs=el("div","row-btns");
+        const cp=el("button","btn","Másolás");cp.type="button";cp.onclick=async()=>{ta.value=JSON.stringify(S,null,1);try{await navigator.clipboard.writeText(ta.value);toast("Beállítások kimásolva")}catch(e){ta.select();toast("Jelöld ki és másold")}};
+        const ap=el("button","btn","Beillesztett alkalmazása");ap.type="button";ap.onclick=()=>{try{const v=JSON.parse(ta.value);for(const kk in DEFAULTS)if(kk in v)S[kk]=v[kk];if(!S.swaps||typeof S.swaps!=="object")S.swaps={};setSetting("theme",S.theme);buildSettings();toast("Beállítások alkalmazva")}catch(e){toast("Ez nem érvényes beállítás szöveg")}};
+        const rs=el("button","btn","Vissza az alap stílusra");rs.type="button";rs.onclick=()=>{const sw=S.swaps;S=Object.assign({},DEFAULTS,{swaps:sw});setSetting("theme","auto");buildSettings();toast("Visszaállítva az alap stílusra")};
+        bs.append(cp,ap,rs);wrapD.append(ta,bs);row.append(wrapD)}
+    box.append(row);
+  }
+  filterSettings();
+}
+function filterSettings(){const q=$("#search").value.trim().toLowerCase();
+  for(const r of $("#settingsRows").children){if(r.classList.contains("set"))r.hidden=!!q&&!r.dataset.q.includes(q);else r.hidden=!!q}}
+$("#search").oninput=filterSettings;
+function openSheet(o){$("#sheet").hidden=!o;$("#scrim").hidden=!o;if(o)$("#search").focus();else $("#openSettings").focus()}
+$("#openSettings").onclick=()=>openSheet(true);$("#closeSettings").onclick=()=>openSheet(false);$("#scrim").onclick=()=>openSheet(false);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#sheet").hidden)openSheet(false)});
+
+/* ---------- rest timer ---------- */
+let end=0,tick=null;
+let dur=1;function startTimer(sec){dur=Math.max(1,sec);end=Date.now()+sec*1000;clearInterval(tick);tick=setInterval(draw,250);draw()}
+function draw(){const left=Math.max(0,Math.ceil((end-Date.now())/1000));const c=$("#clock");
+  c.textContent=fmtSec(left);$("#dockBar").style.width=(end?left/dur*100:0)+"%";c.classList.toggle("go",left===0&&end>0);
+  if(left===0){clearInterval(tick);c.textContent="Mehet";if(S.vibrate&&navigator.vibrate)try{navigator.vibrate([200,100,200])}catch(e){}}}
+$("#tShort").onclick=()=>startTimer(+S.timerShort);$("#tLong").onclick=()=>startTimer(+S.timerLong);
+$("#tStop").onclick=()=>{clearInterval(tick);end=0;$("#dockBar").style.width="0";$("#clock").textContent="0:00";$("#clock").classList.remove("go")};
+
+boot();
+</script>
+<script>
+// offline + keep data: home-screen apps aren't wiped like normal Safari site data, persist() asks for that too
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+</script>
+</body></html>
