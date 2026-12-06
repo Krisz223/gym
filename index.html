@@ -162,6 +162,14 @@ details.tech>*+*{margin-top:10px}
 .clock.go{color:var(--ok)}
 .btn{border-radius:99px;padding:8px 14px;cursor:pointer;font-weight:600;border:1px solid var(--border);background:transparent}
 .btn:hover{background:var(--hover)}
+/* skipped-exercise reminder: sits on top of the rest timer, red but quiet */
+.skipbar{max-width:560px;margin:0 auto 8px;display:flex;align-items:center;gap:8px;padding:8px 8px 8px 12px;border-radius:12px;
+  background:color-mix(in srgb,#e5534b 14%,var(--panel));border:1px solid color-mix(in srgb,#e5534b 55%,transparent)}
+.skipbar .go{flex:1;min-width:0;text-align:left;background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.skipbar .go b{color:#e5534b}
+.skipbar .btn{font-size:.85rem;padding:5px 11px}
+.ex.skipped{border-color:color-mix(in srgb,#e5534b 60%,var(--border));box-shadow:0 0 0 1px color-mix(in srgb,#e5534b 30%,transparent)}
+.ex.skipped .num{background:#e5534b;border-color:#e5534b;color:#fff}
 .dock .btn{font-family:var(--head);font-size:1.05rem;letter-spacing:.02em;padding:6px 13px}
 
 /* settings sheet */
@@ -245,6 +253,7 @@ body:not(.still) .sheet{animation:rise calc(var(--speed) * 1.4) ease}
 
 <div class="dock" id="dock" aria-label="Pihenő időzítő">
   <i class="dockbar" id="dockBar"></i>
+  <div class="skipbar" id="skipBar" role="status" hidden><button class="go" id="skipGo" type="button"></button><button class="btn" id="skipOk" type="button">Később</button></div>
   <div class="dock-in">
     <div class="label">Pihenő</div>
     <button class="btn" id="tShort" type="button"></button>
@@ -496,11 +505,16 @@ function renderDay(){
   $("#progText").textContent=done+"/"+total;$("#progFill").style.width=(total?done/total*100:0)+"%";
   const list=$("#list");list.textContent="";
   let currentMarked=false;
+  // skipped = not finished, but a later exercise is (machine was busy); "Később" hides it for today
+  const full=day.ex.map(x=>doneCount(x)>=range(x).sets),lastFull=full.lastIndexOf(true),ok=skipOk();
+  const skipped=day.ex.filter((x,n)=>n<lastFull&&!full[n]&&!ok.includes(curId(x)));
+  renderSkip(skipped);
   day.ex.forEach((x,n)=>{
     const swapped=!!S.swaps[x.id];const cur=swapped?x.alt:x;const id=curId(x);
     const r=range(x),last=lastBefore(id),tg=target(x,id),now=entryToday(id),nowSets=now&&now.sets?slots(now,r.sets):Array(r.sets).fill(null);
     const isDone=nowSets.filter(Boolean).length>=r.sets;
-    const card=el("article","ex");
+    const card=el("article","ex");card.id="ex-"+x.id;
+    if(skipped.includes(x))card.classList.add("skipped");
     if(isDone)card.classList.add("done");else if(!currentMarked){card.classList.add("current");currentMarked=true}
     const hd=el("div","exhead");
     const ti=el("div","title");ti.append(el("h3",null,cur.hu));
@@ -565,6 +579,13 @@ function renderDay(){
     list.append(card);
   });
 }
+let skipMem=null;try{skipMem=JSON.parse(localStorage.getItem("gymlog-skipok")||"null")}catch(e){}
+function skipOk(){return skipMem&&skipMem.date===today()?skipMem.ids:[]}
+function renderSkip(list){const bar=$("#skipBar");bar.hidden=!list.length;if(!list.length)return;
+  const x=list[0],cur=S.swaps[x.id]?x.alt:x,go=$("#skipGo");go.textContent="";
+  go.append(el("b",null,"Kihagytad: "),cur.hu+(list.length>1?" (+"+(list.length-1)+")":""));
+  go.onclick=()=>{const c=document.getElementById("ex-"+x.id);if(c){c.scrollIntoView({behavior:"smooth",block:"center"});const f=c.querySelector("input");if(f)f.focus({preventScroll:true})}};
+  $("#skipOk").onclick=()=>{skipMem={date:today(),ids:skipOk().concat(curId(x))};try{localStorage.setItem("gymlog-skipok",JSON.stringify(skipMem))}catch(e){}renderDay()}}
 function setStatus(text,ok){$("#statusText").textContent=text;$("#status").classList.toggle("ok",!!ok)}
 let toastT=null;function toast(t){const e=$("#toast");e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,2600)}
 

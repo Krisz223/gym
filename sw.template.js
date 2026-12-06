@@ -8,6 +8,8 @@ self.addEventListener("fetch",e=>{
   if(e.request.method!=="GET")return;
   const url=new URL(e.request.url);
   // the page itself: network first (new versions), cache when offline
+  // other pages (morning.html) stay network-only, or they'd overwrite the cached app page
+  if(e.request.mode==="navigate"&&!/\/(index\.html)?$/.test(url.pathname))return;
   if(e.request.mode==="navigate"){e.respondWith(fetch(e.request).then(r=>{const c=r.clone();caches.open(CACHE).then(x=>x.put("index.html",c));return r}).catch(()=>caches.match("index.html")));return}
   // everything else (pictures, icons, Google Fonts): cache first, fill the cache as we go
   e.respondWith(caches.match(e.request).then(hit=>hit||fetch(e.request).then(r=>{if(r.ok||r.type==="opaque"){const c=r.clone();caches.open(CACHE).then(x=>x.put(e.request,c))}return r})));

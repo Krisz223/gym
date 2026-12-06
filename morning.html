@@ -1,0 +1,59 @@
+<!doctype html><html lang="hu"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Reggel"><meta name="theme-color" content="#141312">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>Jó reggelt</title>
+<style>
+:root{--bg:#141312;--panel:#1c1a18;--text:#efe8dc;--muted:#9e9587;--border:#302c27;--accent:#ecdfc4;--on-accent:#1b1915;--ok:#4bd27f}
+@media (prefers-color-scheme:light){:root{--bg:#f1ece2;--panel:#fbf8f2;--text:#22201c;--muted:#6f675b;--border:#ddd5c6;--accent:#2b2823;--on-accent:#f6f1e7;--ok:#1f8a4c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 -apple-system,system-ui,sans-serif;
+  padding:calc(env(safe-area-inset-top,0px) + 28px) 16px calc(env(safe-area-inset-bottom,0px) + 24px)}
+main{max-width:480px;margin:0 auto;display:grid;gap:14px}
+.hi{font-size:22px;font-weight:600}
+.clock{font-size:76px;font-weight:300;letter-spacing:-2px;line-height:1;font-variant-numeric:tabular-nums}
+.date{color:var(--muted);text-transform:capitalize}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:16px}
+.label{color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.big{font-size:28px;font-weight:600}
+.row{display:flex;justify-content:space-between;gap:12px;color:var(--muted);margin-top:6px;flex-wrap:wrap}
+a.btn{display:block;text-align:center;background:var(--accent);color:var(--on-accent);text-decoration:none;font-weight:600;
+  padding:14px;border-radius:12px;margin-top:12px}
+.rest{color:var(--ok)}
+</style></head><body><main>
+<div class="hi" id="hi"></div>
+<div><div class="clock" id="clock"></div><div class="date" id="date"></div></div>
+<section class="card" aria-live="polite"><div class="label">Időjárás · Budapest</div>
+  <div class="big" id="wnow">Betöltés…</div><div class="row" id="wday"></div></section>
+<section class="card"><div class="label">Mai edzés</div><div class="big" id="gym"></div>
+  <a class="btn" id="gymbtn" href="./">Edzés napló megnyitása</a></section>
+</main>
+<script>
+// Gym split: Mon Upper A, Tue Lower A, Thu Upper B, Fri Lower B (memory gym-plan-chris)
+const PLAN={1:"Felső A",2:"Alsó A",4:"Felső B",5:"Alsó B"};
+function gymFor(d){return PLAN[d.getDay()]||null}
+function greet(h){return h<5?"Jó éjszakát":h<10?"Jó reggelt, Kriszó":h<18?"Szia, Kriszó":"Jó estét, Kriszó"}
+// WMO weather codes from Open-Meteo
+function wtext(c){
+  if(c===0)return"Derült";if(c<=2)return"Részben felhős";if(c===3)return"Borult";
+  if(c===45||c===48)return"Köd";if(c>=51&&c<=57)return"Szitálás";if(c>=61&&c<=67)return"Eső";
+  if(c>=71&&c<=77)return"Havazás";if(c>=80&&c<=82)return"Zápor";if(c>=85&&c<=86)return"Hózápor";
+  if(c>=95)return"Zivatar";return"—"}
+const hm=d=>d.toLocaleTimeString("hu-HU",{hour:"2-digit",minute:"2-digit"});
+function tick(){const n=new Date();clock.textContent=hm(n);
+  date.textContent=n.toLocaleDateString("hu-HU",{weekday:"long",month:"long",day:"numeric"});hi.textContent=greet(n.getHours())}
+function showGym(){const g=gymFor(new Date());
+  if(g){gym.textContent=g}else{gym.textContent="Pihenőnap";gym.className="big rest";gymbtn.hidden=true}}
+async function weather(){
+  // rounded to city level on purpose (public page)
+  const u="https://api.open-meteo.com/v1/forecast?latitude=47.4&longitude=19.1&current=temperature_2m,apparent_temperature,weather_code"+
+    "&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&timezone=Europe%2FBudapest&forecast_days=1";
+  try{const r=await fetch(u);if(!r.ok)throw 0;const j=await r.json(),c=j.current,d=j.daily;
+    wnow.textContent=Math.round(c.temperature_2m)+"° · "+wtext(c.weather_code);
+    wday.innerHTML="";[["Érzésre",Math.round(c.apparent_temperature)+"°"],["Ma",Math.round(d.temperature_2m_min[0])+"° / "+Math.round(d.temperature_2m_max[0])+"°"],
+      ["Eső",(d.precipitation_probability_max[0]??0)+"%"],["Napkelte",d.sunrise[0].slice(11)]]
+      .forEach(([k,v])=>{const s=document.createElement("span");s.textContent=k+": "+v;wday.appendChild(s)})}
+  catch(e){wnow.textContent="Nincs net, az időjárás nem tölt be"}}
+if(typeof document!=="undefined"&&document.getElementById("clock")){tick();setInterval(tick,10000);showGym();weather()}
+</script></body></html>
