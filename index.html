@@ -281,12 +281,12 @@ body:not(.still) .sheet{animation:rise calc(var(--speed) * 1.4) ease}
    Ids kept from the old plan where the exercise is the same, so old log entries still show.
    X(id, muscle, hu, en, scheme, step type (u machine/cable, s dumbbell, l legs), what it looks like, pics, swap, [setup, movement, watch out]) */
 const M={chest:["Mell","Chest"],shoulders:["Váll","Shoulders"],biceps:["Bicepsz","Biceps"],quads:["Comb eleje","Quads"],
-  hams:["Comb hátulja","Hamstrings"],calves:["Vádli","Calves"],back:["Hát","Back"],triceps:["Tricepsz","Triceps"],abs:["Has","Abs"]};
+  hams:["Comb hátulja","Hamstrings"],calves:["Vádli","Calves"],back:["Hát","Back"],triceps:["Tricepsz","Triceps"],abs:["Has","Abs"],reardelt:["Hátsó váll","Rear delts"],glutes:["Far oldalt","Glute medius"],adductors:["Combközelítő","Adductors"]};
 const P=(a,b)=>b?["pics/"+a,"pics/"+b]:["pics/"+a];
 const X=(id,m,hu,en,scheme,t,what,pics,alt,how)=>({id,m,hu,en,scheme,t,what,pics,alt,how});
 const A=(hu,en,what,pics)=>({hu,en,what,pics});
 const DAYS=[
- {id:"tue",hu:"Hétfő",title:"Felső A",note:"Mell · Hát · Bicepsz",ex:[
+ {id:"tue",hu:"Hétfő",title:"Felső A",note:"Mell · Hát · Hátsó váll · Bicepsz · Tricepsz",ex:[
   X("chestpress","chest","Mellnyomó gép","Chest press machine","3 × 8–12","u",
     "Ülős gép magas támlával, előtted mellmagasságban két fogantyú, amit előre tolsz.",P("Machine-bench-press-1.png","Machine-bench-press-2.png"),
     A("Fekvenyomás kézisúlyzóval","Dumbbell bench press","Lapos padon fekve két kézisúlyzót nyomsz fel a mellkasod fölé.",P("Bench-press-1.png","Bench-press-2.png")),
@@ -311,13 +311,25 @@ const DAYS=[
     ["Ülj le, talp a támaszon, térd kicsit hajlítva. Fogd meg a V fogantyút, ülj fel egyenesen, egyenes háttal.",
      "Húzd a fogantyút a hasad felé (köldököd fölé), a könyököd a tested mellett megy hátra, a lapockáid összehúzódnak. Lassan engedd vissza, amíg a karod kinyúlik.",
      "Ne görbítsd a hátad, és ne dőlj nagyon előre-hátra: a felsőtest szinte áll, a karod és a hátad dolgozik."]),
-  X("hammer","biceps","Kalapács bicepsz","Dumbbell hammer curl","3 × 8–12","s",
-    "Nem kell gép: két kézisúlyzó, tenyerek egymás felé (mintha két kalapácsot fognál).",P("Bicep-hammer-curl-1.png","Bicep-hammer-curl-2.png"),
-    A("Bicepsz hajlítás csigán","Standing cable curl","Alsó csiga, rövid rúd, tenyér felfelé.",P("Standing-biceps-curl-with-cable-1.png","Standing-biceps-curl-with-cable-2.png")),
-    ["Állj egyenesen, súlyzók a combod mellett, tenyerek egymás felé, könyök a tested mellett.",
-     "Hajlítsd fel a súlyzókat a vállad felé (egyszerre vagy felváltva), a tenyered végig befelé néz. Fent szorítsd meg, 2–3 mp alatt engedd le.",
-     "Ne hintázz a derekaddal, és ne told előre a könyököd. Ha hintázni kell, túl nehéz."])]},
- {id:"wed",hu:"Kedd",title:"Alsó A",note:"Comb eleje · Comb hátulja · Vádli",ex:[
+  X("reardelt","reardelt","Hátsó váll gépen (fordított pec deck)","Reverse pec deck (rear delt fly)","3 × 12–15","s",
+    "Ugyanaz a pec deck gép, mint a tárogatás, csak fordítva ülsz rá: mellkassal a támlának.",[],
+    A("Döntött törzsű oldalemelés kézisúlyzóval","Bent-over dumbbell reverse fly","Előredőlve, két könnyű súlyzó, karok oldalra.",[]),
+    ["Ülj fordítva, mellkas a támlán. A fogantyúk vállmagasságban legyenek, a karok előtted.",
+     "Enyhén hajlított könyökkel húzd hátra a karjaidat oldalra, amíg vonalban vannak a válladdal. 2–3 mp alatt engedd vissza.",
+     "Könnyű súly, ne a hátaddal rántsd. A váll hátulja dolgozzon, ne a lapockák összeszorítása."]),
+  X("inclinecurl","biceps","Ferdepados bicepsz (hosszú fej)","Incline dumbbell curl (long head)","3 × 8–12","s",
+    "Ferde pad kb. 45–60 fokra, két kézisúlyzó. A kar a tested mögött lóg, ez nyújtja a bicepsz hosszú fejét.",[],
+    A("Kalapács bicepsz","Dumbbell hammer curl","Két kézisúlyzó, tenyerek egymás felé.",P("Bicep-hammer-curl-1.png","Bicep-hammer-curl-2.png")),
+    ["Dőlj hátra a ferde padon, a karok egyenesen lelógnak a tested mellett, kicsit mögötte.",
+     "Hajlítsd fel a súlyzókat tenyérrel felfelé, a könyök marad hátul. Fent szorítsd meg, 2–3 mp alatt engedd le teljesen.",
+     "Könnyebb súly kell, mint állva. Lent nyújtsd ki teljesen, ott dolgozik a hosszú fej."]),
+  X("ohext","triceps","Tricepsz nyújtás fej fölött csigán (hosszú fej)","Overhead cable triceps extension (long head)","3 × 10–15","s",
+    "Csiga kötéllel, háttal a gépnek, a kezed a fejed fölött/mögött. A fej fölötti karállás a tricepsz hosszú fejét edzi.",[],
+    A("Tricepsz nyújtás fej fölött kézisúlyzóval","Overhead dumbbell triceps extension","Egy kézisúlyzó két kézzel, ülve, a fejed mögött.",[]),
+    ["Állj háttal a csigának, kötél a fejed mögött, könyök felfelé mutat, egyik láb előrébb.",
+     "Nyújtsd ki a karod előre-felfelé, amíg egyenes. Lassan engedd vissza a fejed mögé, amíg a tricepsz nyúlik.",
+     "A könyök maradjon a helyén, ne nyíljon szét. Ne homoríts nagyot a derekaddal."])]},
+ {id:"wed",hu:"Kedd",title:"Alsó A",note:"Comb eleje · Comb hátulja · Vádli · Far oldalt",ex:[
   X("legpress","quads","Lábtoló gép","Leg press","3 × 8–12","l",
     "Nagy, ferde gép: hátradöntött ülés, előtted egy nagy lap, amit a lábaddal tolsz el. Az ülés mellett oldalt biztonsági karok vannak.",P("Leg-press-1-1024x670.png","Leg-press-2-1024x670.png"),
     A("Kehelyguggolás kézisúlyzóval","Goblet squat","Egy kézisúlyzót a mellkasod előtt tartasz és guggolsz.",P("Squats_using_dumbbells_1.png","Squats-using-dumbbells-2.png")),
@@ -341,7 +353,13 @@ const DAYS=[
     A("Vádlinyomás a lábtolón","Calf press on leg press","A lábtolón csak a lábujjad és a talpad eleje van a lap alján, bokából tolsz.",P("Calves-press-on-leg-machine-1.png","Calves-press-on-leg-machine-2.png")),
     ["Állítsd a vállpárnák magasságát, hogy enyhén hajlított térddel bújj be alájuk. Talpad eleje a peremen, a sarkad lelóg.",
      "Engedd le a sarkadat mélyre, amíg a vádlid nyúlik, 1 mp szünet, aztán emelkedj lábujjhegyre, amennyire csak tudsz.",
-     "Ne rugózz gyorsan. Lent állj meg egy pillanatra, ott dolgozik a legjobban."])]},
+     "Ne rugózz gyorsan. Lent állj meg egy pillanatra, ott dolgozik a legjobban."]),
+  X("hipabd","glutes","Combtávolító gép","Hip abduction machine","3 × 12–15","l",
+    "Ülős gép két párnával a térded külső oldalán. A far oldalsó részét (farizom közép) edzi.",[],
+    A("Oldalsó lábemelés csigán","Cable hip abduction","Bokapánt az alsó csigán, a lábad oldalra emeled.",[]),
+    ["Ülj be, párnák a térded külső oldalán, hát a támlán.",
+     "Told szét a térded, amennyire tudod, fent 1 mp szünet, aztán lassan engedd vissza.",
+     "Ne csapd össze a súlyt. Kicsit előredőlve még jobban érzed a farizmot."])]},
  {id:"fri",hu:"Csütörtök",title:"Felső B",note:"Mell · Hát · Váll · Bicepsz · Tricepsz",ex:[
   X("inclinedb","chest","Ferdepados nyomás kézisúlyzóval","Incline dumbbell press","3 × 8–12","s",
     "Állítható pad kb. 30°-ra döntve (2. vagy 3. fokozat), két kézisúlyzó. Főleg a felső mellet edzi.",P("Hammer-grip-incline-bench-press-1.png","Hammer-grip-incline-bench-press-2.png"),
@@ -367,19 +385,19 @@ const DAYS=[
     ["Ülés úgy, hogy a vállad egy vonalban legyen a gép forgáspontjával (a kerek tengely a karok mellett). Mellkas a párnán vagy hát a támlán, a párnák a könyököd külső oldalán.",
      "Emeld a könyöködet oldalra vállmagasságig, fent 1 mp tartás, aztán 2–3 mp alatt engedd vissza.",
      "Ez a gép gyorsan éget, ezért itt a könnyebb súly a jó. Ne húzd fel a vállad a füled felé, és ne rántsd fel. Ha a 12. ismétlés nem megy szépen, vegyél le súlyt."]),
-  X("cablecurl","biceps","Bicepsz hajlítás csigán","Standing cable curl","3 × 10–15","u",
-    "Csigás torony: álló keret kábellel, aminek a magasságát állítani lehet. Alulra egy rövid egyenes rudat akasztasz.",P("Standing-biceps-curl-with-cable-1.png","Standing-biceps-curl-with-cable-2.png"),
-    A("Bicepsz gép (Scott)","Preacher curl machine","Ülős gép, a karod egy ferde párnán, a fogantyút hajlítod fel.",P("Preacher-curl-with-machine-1.png","Preacher-curl-with-machine-2.png")),
-    ["Tedd a csigát a legalsó állásba, akassz rá rövid rudat. Fogd tenyérrel felfelé, vállszélességben, és lépj egyet hátra.",
-     "A könyököd a tested mellett marad. Hajlítsd fel a rudat a vállad felé, fent szorítsd meg, 2–3 mp alatt engedd le, amíg a karod kinyúlik.",
-     "Ne hintázz a derekaddal, és ne told előre a könyököd. Ha hintázni kell, túl nehéz."]),
+  X("preacher","biceps","Bicepsz gép (Scott, rövid fej)","Preacher curl machine (short head)","3 × 10–15","s",
+    "Ülős gép ferde karpárnával. A kar előtted van a párnán, ez a bicepsz rövid fejét edzi jobban.",P("Preacher-curl-with-machine-1.png","Preacher-curl-with-machine-2.png"),
+    A("Bicepsz hajlítás csigán","Standing cable curl","Alsó csiga, rövid rúd, tenyér felfelé.",P("Standing-biceps-curl-with-cable-1.png","Standing-biceps-curl-with-cable-2.png")),
+    ["Állítsd az ülést úgy, hogy a hónaljad a párna tetején legyen, a karod teljesen a párnán.",
+     "Hajlítsd fel a fogantyút, fent szorítsd meg, aztán 2–3 mp alatt engedd le majdnem teljesen nyújtott karig.",
+     "Ne emeld fel a könyököd a párnáról, és lent ne csapd le a súlyt."]),
   X("pushdown","triceps","Tricepsz letolás csigán","Cable triceps pushdown","3 × 10–15","u",
     "Csigás torony, a kábel fent van, rajta egy rövid rúd vagy kötél.",P("Triceps-pushdown-with-cable-1.png","Triceps-pushdown-with-cable-2.png"),
     A("Tricepsz gép","Triceps extension machine","Ülős gép, könyök a párnán, a fogantyút lefelé-előre nyújtod.",P("Triceps-extensions-using-machine-1.png","Triceps-extensions-using-machine-2.png")),
     ["Csiga a legfelső állásba, rövid rúd rá. Fogd tenyérrel lefelé, állj közel, és dőlj kicsit előre.",
      "A könyököd a tested mellé szorítva marad. Told le a rudat, amíg a karod egyenes, aztán lassan engedd vissza, amíg az alkarod kicsit a vízszintes fölé ér.",
      "Csak az alkarod mozog. Ne mozogjon a vállad és a könyököd, és ne a testsúlyoddal told le."])]},
- {id:"sat",hu:"Péntek",title:"Alsó B",note:"Comb eleje · Comb hátulja · Vádli · Has",ex:[
+ {id:"sat",hu:"Péntek",title:"Alsó B",note:"Comb eleje · Comb hátulja · Vádli · Has · Comb belső",ex:[
   X("hacksquat","quads","Hack guggoló gép","Hack squat machine","3 × 8–12","l",
     "Ferde gép: a hátad egy döntött támlán, két párna a válladon, a lábad egy nagy ferde lapon. A guggolás biztonságos gépes változata.",P("Hack-squat-machine-1.png"),
     A("Guggolás Smith gépen","Smith machine squat","Smith gép (sínen futó rúd), rúd a hátadon, guggolsz. Vagy csináld még egyszer a lábtolót.",P("Squats-1.png","Squats-2.png")),
@@ -403,7 +421,13 @@ const DAYS=[
     A("Csigás hasprés","Cable crunch","Felső csiga előtt térdelve a kötelet a fejed mellett tartod, és lehajolsz.",P("Seated-ab-crunch-with-cable-1.png","Seated-ab-crunch-with-cable-2.png")),
     ["Ülés úgy, hogy a párna vagy a fogantyúk a mellkasod tetejénél vagy a vállad mellett legyenek. Lábad a hengerek alatt.",
      "Görbítsd előre a felsőtested, mintha a bordáidat a csípődhöz húznád. 1 mp szorítás, lassan vissza.",
-     "Ne a karoddal húzd, és ne lendítsd. A hasadnak kell dolgoznia."])]}
+     "Ne a karoddal húzd, és ne lendítsd. A hasadnak kell dolgoznia."]),
+  X("hipadd","adductors","Combközelítő gép","Hip adduction machine","3 × 12–15","l",
+    "Ugyanaz a gép, mint a combtávolító, csak a párnák a térded belső oldalán vannak. A comb belső részét edzi.",[],
+    A("Belső lábhúzás csigán","Cable hip adduction","Bokapánt az alsó csigán, a lábad befelé húzod.",[]),
+    ["Ülj be, párnák a térded belső oldalán. Olyan szélesre állítsd, ami még kényelmes nyújtás.",
+     "Húzd össze a térded, 1 mp szorítás, aztán lassan engedd szét.",
+     "Ne kezdj túl szélesen és nehezen, a belső comb könnyen meghúzódik."])]}
 ];
 
 /* ---------- settings (one object, defaults in one place) ---------- */

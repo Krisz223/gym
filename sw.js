@@ -1,5 +1,5 @@
 // Offline cache for the gym app. CACHE changes on every build so the new version installs.
-const CACHE="gym-d1104c7e72";
+const CACHE="gym-12b7be717d";
 const FILES=["./","index.html","manifest.webmanifest","icons/apple-touch-icon.png","icons/icon-192.png","icons/icon-512.png",
   "pics/Bench-press-1.png",
   "pics/Bench-press-2.png",
