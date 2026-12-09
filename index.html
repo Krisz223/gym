@@ -127,8 +127,8 @@ details.tech>*+*{margin-top:10px}
 .pic{background:var(--picbg);border-radius:10px;display:flex;justify-content:center;padding:8px}
 .pic img{display:block;max-width:100%;max-height:var(--pich);height:auto;object-fit:contain}
 .pic .stack{display:grid;place-items:center}.pic .stack img{grid-area:1/1}
-.pic img.f2{animation:flip 1.6s steps(1,end) infinite;opacity:0}
-@keyframes flip{0%{opacity:0}50%{opacity:1}100%{opacity:0}}
+.pic img.f2{animation:flip 1.6s steps(1,end) infinite;opacity:0}.pic img.f1{animation:flip1 1.6s steps(1,end) infinite}
+@keyframes flip{0%{opacity:0}50%{opacity:1}100%{opacity:0}}@keyframes flip1{0%{opacity:1}50%{opacity:0}100%{opacity:1}}
 .what{color:var(--muted);font-size:.88em}
 .what b{color:var(--text);font-weight:600}
 .what.swapped{color:var(--warn)}
@@ -218,7 +218,7 @@ details.tech>*+*{margin-top:10px}
 body:not(.still) .seg button,body:not(.still) .btn,body:not(.still) .tick,body:not(.still) .toggle i,body:not(.still) .toggle i::after,body:not(.still) .icon-btn{transition:all var(--speed) ease}
 body:not(.still) .sheet{animation:rise calc(var(--speed) * 1.4) ease}
 @keyframes rise{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
-@media (prefers-reduced-motion:reduce){*:not(.f2){animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){*:not(.f1):not(.f2){animation:none!important;transition:none!important}}
 </style>
 
 <header class="top">
@@ -618,7 +618,7 @@ function renderDay(){applyPlan();
     const pp=(swapped?cur.pics:x.pics)||[];
     if(S.showPics&&pp.length){const p=el("div","pic");const st=el("div","stack");
       const im=el("img");im.src=pp[0];im.alt=cur.hu+" rajz";im.onerror=()=>p.remove();st.append(im);
-      if(pp[1]){const im2=el("img","f2");im2.src=pp[1];im2.alt="";im2.onerror=()=>im2.remove();st.append(im2)}
+      if(pp[1]){im.classList.add("f1");const im2=el("img","f2");im2.src=pp[1];im2.alt="";im2.onerror=()=>{im2.remove();im.classList.remove("f1")};st.append(im2)}
       p.append(st);card.append(p)}
     card.append(sets);
     // machine pictures and how-to fold away; open by itself the first time
