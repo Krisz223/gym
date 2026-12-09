@@ -23,7 +23,7 @@ out=head+src+tail
 open('index.html','w',encoding='utf8').write(out)
 # bump the service-worker cache name so phones pick up the new version
 ver=hashlib.sha1(out.encode()).hexdigest()[:10]
-pics=sorted(os.listdir('pics'))
+pics=sorted(os.path.relpath(os.path.join(r,f),'pics') for r,_,fs in os.walk('pics') for f in fs)  # includes pics/fx photos
 sw=open('sw.template.js',encoding='utf8').read().replace('__VER__',ver).replace('__PICS__',',\n  '.join('"pics/%s"'%p for p in pics))
 open('sw.js','w',encoding='utf8').write(sw)
 print('built',ver,len(pics),'pics')

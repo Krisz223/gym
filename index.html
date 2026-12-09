@@ -127,8 +127,8 @@ details.tech>*+*{margin-top:10px}
 .pic{background:var(--picbg);border-radius:10px;display:flex;justify-content:center;padding:8px}
 .pic img{display:block;max-width:100%;max-height:var(--pich);height:auto;object-fit:contain}
 .pic .stack{display:grid;place-items:center}.pic .stack img{grid-area:1/1}
-.pic img.f2{animation:flip 2.6s ease-in-out infinite;opacity:0}
-@keyframes flip{0%,38%{opacity:0}50%,88%{opacity:1}100%{opacity:0}}
+.pic img.f2{animation:flip 1.6s steps(1,end) infinite;opacity:0}
+@keyframes flip{0%{opacity:0}50%{opacity:1}100%{opacity:0}}
 .what{color:var(--muted);font-size:.88em}
 .what b{color:var(--text);font-weight:600}
 .what.swapped{color:var(--warn)}
@@ -170,6 +170,17 @@ details.tech>*+*{margin-top:10px}
 .skipbar .btn{font-size:.85rem;padding:5px 11px}
 .ex.skipped{border-color:color-mix(in srgb,#e5534b 60%,var(--border));box-shadow:0 0 0 1px color-mix(in srgb,#e5534b 30%,transparent)}
 .ex.skipped .num{background:#e5534b;border-color:#e5534b;color:#fff}
+/* plan editor: drag the handle, remove, add */
+.dayhead{position:relative}.dayhead h2{padding-right:120px}.editbtn{position:absolute;right:0;top:0;font-size:.85rem;padding:6px 12px}
+.erows{display:flex;flex-direction:column;gap:8px}
+.erow{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:8px 8px 8px 4px}
+.erow.drag{box-shadow:var(--shadow);border-color:var(--accent);position:relative;z-index:2}
+.erow .handle{touch-action:none;cursor:grab;background:none;border:0;color:var(--muted);font-size:1.4rem;line-height:1;padding:8px 10px}
+.erow .nm{flex:1;min-width:0}.erow .nm b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.erow .nm small{color:var(--muted)}
+.erow .rm{border-color:color-mix(in srgb,#e5534b 50%,var(--border));color:#e5534b}
+.eadd{margin-top:16px;display:flex;flex-direction:column;gap:8px}
+.eadd h3{margin:0;font-size:1rem}.eadd input{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--panel2);color:var(--text);font:inherit}
+.eadd .erow{padding-left:12px}
 .dock .btn{font-family:var(--head);font-size:1.05rem;letter-spacing:.02em;padding:6px 13px}
 
 /* settings sheet */
@@ -224,7 +235,7 @@ body:not(.still) .sheet{animation:rise calc(var(--speed) * 1.4) ease}
 </header>
 
 <main class="wrap">
-  <div class="dayhead"><h2 id="dayTitle"></h2><p id="dayNote"></p><div class="meta" id="dayMeta"></div></div>
+  <div class="dayhead"><button class="btn editbtn" id="editBtn" type="button" aria-pressed="false">Szerkesztés</button><h2 id="dayTitle"></h2><p id="dayNote"></p><div class="meta" id="dayMeta"></div></div>
   <div class="list" id="list"></div>
   <details class="rules" id="rules"><summary>Tippek és szabályok</summary>
     <h3>Első alkalom a gépeken</h3>
@@ -246,7 +257,7 @@ body:not(.still) .sheet{animation:rise calc(var(--speed) * 1.4) ease}
       <li><b>Hét:</b> hétfő, kedd, csütörtök, péntek. Szerda és hétvége pihenő. Ha kimarad egy nap, a következő alkalommal azt csináld, ami jönne; nem kell bepótolni.</li>
       <li>Naponta: <b>130–140 g fehérje</b>, egy kicsivel több kaja, mint amit elégetsz, 8 óra alvás.</li>
     </ul>
-    <p class="credit">Rajzok: Everkinetic, Wikimedia Commons (CC BY-SA 3.0).</p>
+    <p class="credit">Fotók: free-exercise-db (közkincs). Rajzok: Everkinetic, Wikimedia Commons (CC BY-SA 3.0).</p>
   </details>
   <p class="status" id="status"><span class="dot"></span><span id="statusText">Napló betöltése…</span></p>
 </main>
@@ -281,7 +292,7 @@ body:not(.still) .sheet{animation:rise calc(var(--speed) * 1.4) ease}
    Ids kept from the old plan where the exercise is the same, so old log entries still show.
    X(id, muscle, hu, en, scheme, step type (u machine/cable, s dumbbell, l legs), what it looks like, pics, swap, [setup, movement, watch out]) */
 const M={chest:["Mell","Chest"],shoulders:["Váll","Shoulders"],biceps:["Bicepsz","Biceps"],quads:["Comb eleje","Quads"],
-  hams:["Comb hátulja","Hamstrings"],calves:["Vádli","Calves"],back:["Hát","Back"],triceps:["Tricepsz","Triceps"],abs:["Has","Abs"],reardelt:["Hátsó váll","Rear delts"],glutes:["Far oldalt","Glute medius"],adductors:["Combközelítő","Adductors"]};
+  hams:["Comb hátulja","Hamstrings"],calves:["Vádli","Calves"],back:["Hát","Back"],triceps:["Tricepsz","Triceps"],abs:["Has","Abs"],reardelt:["Hátsó váll","Rear delts"],glutes:["Far oldalt","Glute medius"],adductors:["Combközelítő","Adductors"],forearm:["Alkar","Forearms"],traps:["Csuklya","Traps"]};
 const P=(a,b)=>b?["pics/"+a,"pics/"+b]:["pics/"+a];
 const X=(id,m,hu,en,scheme,t,what,pics,alt,how)=>({id,m,hu,en,scheme,t,what,pics,alt,how});
 const A=(hu,en,what,pics)=>({hu,en,what,pics});
@@ -329,7 +340,7 @@ const DAYS=[
     ["Állj háttal a csigának, kötél a fejed mögött, könyök felfelé mutat, egyik láb előrébb.",
      "Nyújtsd ki a karod előre-felfelé, amíg egyenes. Lassan engedd vissza a fejed mögé, amíg a tricepsz nyúlik.",
      "A könyök maradjon a helyén, ne nyíljon szét. Ne homoríts nagyot a derekaddal."])]},
- {id:"wed",hu:"Kedd",title:"Alsó A",note:"Comb eleje · Comb hátulja · Vádli · Far oldalt",ex:[
+ {id:"wed",hu:"Kedd",title:"Alsó A",note:"Comb eleje · Comb hátulja · Vádli · Far oldalt · Alkar",ex:[
   X("legpress","quads","Lábtoló gép","Leg press","3 × 8–12","l",
     "Nagy, ferde gép: hátradöntött ülés, előtted egy nagy lap, amit a lábaddal tolsz el. Az ülés mellett oldalt biztonsági karok vannak.",P("Leg-press-1-1024x670.png","Leg-press-2-1024x670.png"),
     A("Kehelyguggolás kézisúlyzóval","Goblet squat","Egy kézisúlyzót a mellkasod előtt tartasz és guggolsz.",P("Squats_using_dumbbells_1.png","Squats-using-dumbbells-2.png")),
@@ -359,7 +370,13 @@ const DAYS=[
     A("Oldalsó lábemelés csigán","Cable hip abduction","Bokapánt az alsó csigán, a lábad oldalra emeled.",[]),
     ["Ülj be, párnák a térded külső oldalán, hát a támlán.",
      "Told szét a térded, amennyire tudod, fent 1 mp szünet, aztán lassan engedd vissza.",
-     "Ne csapd össze a súlyt. Kicsit előredőlve még jobban érzed a farizmot."])]},
+     "Ne csapd össze a súlyt. Kicsit előredőlve még jobban érzed a farizmot."]),
+  X("wristcurl","forearm","Csuklóhajlítás kézisúlyzóval","Dumbbell wrist curl","3 × 12–15","s",
+    "Pad és két könnyű kézisúlyzó. Az alkar a padon vagy a combodon, a csukló lelóg.",[],
+    A("Fordított csuklóhajlítás","Reverse (palms-down) wrist curl","Ugyanaz tenyérrel lefelé: az alkar külső oldalát edzi.",[]),
+    ["Ülj le, alkar a combodon vagy a padon, tenyér felfelé, a csukló a térded/pad szélén túl lóg.",
+     "Engedd le a súlyt a csuklódból, amíg nyúlik, aztán hajlítsd fel, amennyire tudod. Lassan, 2 mp le.",
+     "Csak a csukló mozog, az alkar marad. Könnyű súllyal kezdj."])]},
  {id:"fri",hu:"Csütörtök",title:"Felső B",note:"Mell · Hát · Váll · Bicepsz · Tricepsz",ex:[
   X("inclinedb","chest","Ferdepados nyomás kézisúlyzóval","Incline dumbbell press","3 × 8–12","s",
     "Állítható pad kb. 30°-ra döntve (2. vagy 3. fokozat), két kézisúlyzó. Főleg a felső mellet edzi.",P("Hammer-grip-incline-bench-press-1.png","Hammer-grip-incline-bench-press-2.png"),
@@ -429,6 +446,33 @@ const DAYS=[
      "Húzd össze a térded, 1 mp szorítás, aztán lassan engedd szét.",
      "Ne kezdj túl szélesen és nehezen, a belső comb könnyen meghúzódik."])]}
 ];
+// photos: free-exercise-db (public domain, github.com/yuhonas/free-exercise-db), 2 frames flipped like a GIF
+const FX=n=>["pics/fx/"+n+"-0.jpg","pics/fx/"+n+"-1.jpg"];
+const RX=n=>["https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/"+n+"/0.jpg","https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/"+n+"/1.jpg"];
+const PHOTOS={chestpress:["Machine_Bench_Press","Dumbbell_Bench_Press"],pulldown:["Wide-Grip_Lat_Pulldown"],inclinemach:["Leverage_Incline_Chest_Press","Incline_Dumbbell_Press"],
+  cablerow:["Seated_Cable_Rows","Leverage_Iso_Row"],reardelt:["Reverse_Machine_Flyes","Reverse_Flyes"],inclinecurl:["Incline_Dumbbell_Curl","Alternate_Hammer_Curl"],
+  ohext:["Cable_Rope_Overhead_Triceps_Extension","Overhead_Triceps"],legpress:["Leg_Press","Goblet_Squat"],legcurl:["Seated_Leg_Curl","Lying_Leg_Curls"],
+  legext:["Leg_Extensions","Split_Squat_with_Dumbbells"],calfstand:["Standing_Calf_Raises"],calfseat:["Seated_Calf_Raise"],hipabd:["Thigh_Abductor"],hipadd:["Thigh_Adductor"],
+  wristcurl:["Palms-Up_Dumbbell_Wrist_Curl_Over_A_Bench","Palms-Down_Dumbbell_Wrist_Curl_Over_A_Bench"],inclinedb:["Incline_Dumbbell_Press","Leverage_Incline_Chest_Press"],
+  pullup:[null,"Close-Grip_Front_Lat_Pulldown"],fly:["Butterfly","Dumbbell_Flyes"],lateral:[null,"Side_Lateral_Raise"],preacher:["Machine_Preacher_Curls","Standing_Biceps_Cable_Curl"],
+  pushdown:["Triceps_Pushdown","Machine_Triceps_Extension"],hacksquat:["Hack_Squat","Smith_Machine_Squat"],dbrdl:["Stiff-Legged_Dumbbell_Deadlift","Smith_Machine_Stiff-Legged_Deadlift"],
+  abcrunch:["Ab_Crunch_Machine","Cable_Crunch"]};
+// extra exercises for "add": photos load online (cached after the first view)
+const E=(id,m,hu,en,scheme,t,photo,what)=>Object.assign(X(id,m,hu,en,scheme,t,what,RX(photo),null,null),{extra:1});
+const EXTRA=[E("hscpress","chest","Hammer Strength mellnyomó","Hammer Strength chest press","3 × 8–12","u","Leverage_Chest_Press","Tárcsás (plate-loaded) mellnyomó gép, két külön karral."),
+  E("shpress","shoulders","Vállnyomó gép","Machine shoulder press","3 × 8–12","u","Machine_Shoulder_Military_Press","Ülős gép, fogantyúk vállmagasságban, felfelé nyomsz."),
+  E("facepull","reardelt","Face pull csigán","Cable face pull","3 × 12–15","s","Face_Pull","Felső csiga kötéllel, az arcod felé húzod, könyök kifelé."),
+  E("shrug","traps","Vállvonogatás kézisúlyzóval","Dumbbell shrug","3 × 10–15","s","Dumbbell_Shrug","Két súlyzó, egyenes karral a vállad felhúzod a füled felé."),
+  E("ropehammer","biceps","Kalapács bicepsz csigán (kötél)","Cable rope hammer curl","3 × 10–15","s","Cable_Hammer_Curls_-_Rope_Attachment","Alsó csiga kötéllel, tenyerek egymás felé."),
+  E("hipthrust","glutes","Csípőemelés (hip thrust)","Barbell hip thrust","3 × 8–12","l","Barbell_Hip_Thrust","Hát a padon, rúd a csípődön, felemeled a csípőd."),
+  E("kickback","glutes","Farizom hátrarúgás csigán","Cable glute kickback","3 × 12–15","s","One-Legged_Cable_Kickback","Bokapánt az alsó csigán, a lábad hátrafelé told."),
+  E("rdl","hams","Román felhúzás rúddal","Barbell Romanian deadlift","3 × 8–12","l","Romanian_Deadlift","Rúd a kezedben, egyenes háttal előredőlsz csípőből.")];
+for(const d of DAYS)for(const x of d.ex){const ph=PHOTOS[x.id];if(!ph)continue;if(ph[0])x.pics=FX(ph[0]);if(ph[1]&&x.alt)x.alt.pics=FX(ph[1])}
+const CAT={};for(const d of DAYS)for(const x of d.ex)CAT[x.id]=CAT[x.id]||x;for(const x of EXTRA)CAT[x.id]=x;
+// default plan as ids; Chris 12-09: seated calf only (Kedd too), forearm on Kedd
+for(const d of DAYS)d.def=d.ex.map(x=>x.id);
+{const k=DAYS.find(d=>d.id==="wed");k.def=k.def.map(id=>id==="calfstand"?"calfseat":id)}
+function applyPlan(){for(const d of DAYS){const ids=S.plan&&Array.isArray(S.plan[d.id])?S.plan[d.id]:d.def;d.ex=ids.map(id=>CAT[id]).filter(Boolean)}}
 
 /* ---------- settings (one object, defaults in one place) ---------- */
 const DEFAULTS={theme:"auto",accent:"",bg:"",panel:"",text:"",radius:14,fontSize:15,density:"cozy",
@@ -497,7 +541,7 @@ function mergeLog(data){const out={};if(!data||typeof data!=="object")return out
     const byDate={};for(const e of entries(id))byDate[e.date]=e;for(const e of clean)byDate[e.date]=e;
     out[id]={entries:Object.values(byDate).sort((a,b)=>a.date<b.date?-1:1).slice(-60)}}
   return out}
-function curId(x){return S.swaps[x.id]?x.id+"_alt":x.id}
+function curId(x){return S.swaps[x.id]&&x.alt?x.id+"_alt":x.id}
 function doneCount(x){const en=entryToday(curId(x));return en&&en.sets?slots(en,range(x).sets).filter(Boolean).length:0}
 function dayDone(d){return d.ex.every(x=>doneCount(x)>=range(x).sets)}
 // what to aim for today, from last session: all sets at the top of the range -> add weight, else +1 rep per set
@@ -511,7 +555,7 @@ function target(x,id){const r=range(x),last=lastBefore(id),sl=slots(last,r.sets)
 const ICON_SWAP=[["path",{d:"M7 7h11l-3-3M17 17H6l3 3"}]];
 function videoUrl(hu,en){const q=S.videoLang==="en"?en+" proper form":hu+" helyes technika";return "https://www.youtube.com/results?search_query="+encodeURIComponent(q)}
 
-function renderTabs(){
+function renderTabs(){applyPlan();
   const t=$("#tabs");t.textContent="";
   for(const d of DAYS){
     const fin=dayDone(d),b=el("button",fin?"fin":null);b.type="button";b.setAttribute("role","tab");b.setAttribute("aria-selected",String(d.id===current));
@@ -519,7 +563,8 @@ function renderTabs(){
     b.onclick=()=>{current=d.id;try{localStorage.setItem("gymlog-day",current)}catch(e){};renderTabs();renderDay()};t.append(b);
   }
 }
-function renderDay(){
+function renderDay(){applyPlan();
+  if(editing)return renderEdit();
   const day=DAYS.find(d=>d.id===current)||DAYS[0];current=day.id;
   const total=day.ex.reduce((a,x)=>a+range(x).sets,0),done=day.ex.reduce((a,x)=>a+Math.min(doneCount(x),range(x).sets),0);
   $("#dayTitle").textContent=day.title;$("#dayNote").textContent=day.hu+" · "+day.note;
@@ -534,7 +579,7 @@ function renderDay(){
   const skipped=day.ex.filter((x,n)=>n<lastFull&&!full[n]&&!ok.includes(curId(x)));
   renderSkip(skipped);
   day.ex.forEach((x,n)=>{
-    const swapped=!!S.swaps[x.id];const cur=swapped?x.alt:x;const id=curId(x);
+    const swapped=!!(S.swaps[x.id]&&x.alt);const cur=swapped?x.alt:x;const id=curId(x);
     const r=range(x),last=lastBefore(id),tg=target(x,id),now=entryToday(id),nowSets=now&&now.sets?slots(now,r.sets):Array(r.sets).fill(null);
     const isDone=nowSets.filter(Boolean).length>=r.sets;
     const card=el("article","ex");card.id="ex-"+x.id;
@@ -581,15 +626,16 @@ function renderDay(){
       };
       sr.append(el("span","n",String(k+1)),f1,f2,t);sets.append(sr);
     }
-    card.append(sets);
-    // machine pictures and how-to fold away; open by itself the first time
-    const tech=el("details","tech");if(!entries(id).length)tech.open=true;tech.append(el("summary",null,"Gép és technika"));
-    if(mg){const mu=el("div","muscle");mu.append(el("span","chip",mg[0]),el("span","en",mg[1]));tech.append(mu)}
     const pp=(swapped?cur.pics:x.pics)||[];
     if(S.showPics&&pp.length){const p=el("div","pic");const st=el("div","stack");
       const im=el("img");im.src=pp[0];im.alt=cur.hu+" rajz";im.onerror=()=>p.remove();st.append(im);
       if(pp[1]){const im2=el("img","f2");im2.src=pp[1];im2.alt="";im2.onerror=()=>im2.remove();st.append(im2)}
-      p.append(st);tech.append(p)}
+      p.append(st);card.append(p)}
+    card.append(sets);
+    // machine pictures and how-to fold away; open by itself the first time
+    const tech=el("details","tech");if(!entries(id).length)tech.open=true;tech.append(el("summary",null,"Gép és technika"));
+    if(mg){const mu=el("div","muscle");mu.append(el("span","chip",mg[0]),el("span","en",mg[1]));tech.append(mu)}
+
     if(S.showWhat){const w=el("div","what"+(swapped?" swapped":""));w.append(el("b",null,swapped?"Helyettesítő: ":"Hogy néz ki: "),cur.what);tech.append(w)}
     if(S.showHow&&!swapped&&x.how){const h=el("div","how");
       [["Beállítás",x.how[0]],["Mozdulat",x.how[1]],["Figyelj",x.how[2],"warn"]].forEach(([l,tx,c])=>{const d=el("div",c);d.append(el("b",null,l),el("span",null,tx));h.append(d)});
@@ -599,17 +645,54 @@ function renderDay(){
     const sw=el("button","link");sw.type="button";sw.setAttribute("aria-pressed",String(swapped));
     sw.append(svgIcon(ICON_SWAP),el("span",null,swapped?"Vissza: "+x.hu:"Foglalt / nincs ilyen gép"));
     sw.onclick=()=>{const s2=Object.assign({},S.swaps);if(swapped)delete s2[x.id];else s2[x.id]=1;setSetting("swaps",s2)};
-    tools.append(sw);tech.append(tools);card.append(tech);
+    if(x.alt)tools.append(sw);tech.append(tools);card.append(tech);
     list.append(card);
   });
 }
 let skipMem=null;try{skipMem=JSON.parse(localStorage.getItem("gymlog-skipok")||"null")}catch(e){}
 function skipOk(){return skipMem&&skipMem.date===today()?skipMem.ids:[]}
 function renderSkip(list){const bar=$("#skipBar");bar.hidden=!list.length;if(!list.length)return;
-  const x=list[0],cur=S.swaps[x.id]?x.alt:x,go=$("#skipGo");go.textContent="";
+  const x=list[0],cur=S.swaps[x.id]&&x.alt?x.alt:x,go=$("#skipGo");go.textContent="";
   go.append(el("b",null,"Kihagytad: "),cur.hu+(list.length>1?" (+"+(list.length-1)+")":""));
   go.onclick=()=>{const c=document.getElementById("ex-"+x.id);if(c){c.scrollIntoView({behavior:"smooth",block:"center"});const f=c.querySelector("input");if(f)f.focus({preventScroll:true})}};
   $("#skipOk").onclick=()=>{skipMem={date:today(),ids:skipOk().concat(curId(x))};try{localStorage.setItem("gymlog-skipok",JSON.stringify(skipMem))}catch(e){}renderDay()}}
+let editing=false;
+function savePlan(d,ids){setSetting("plan",Object.assign({},S.plan,{[d.id]:ids}))}
+function renderEdit(){
+  const day=DAYS.find(d=>d.id===current)||DAYS[0];renderSkip([]);
+  const list=$("#list");list.textContent="";const box=el("div","erows");list.append(box);
+  const ids=()=>[...box.children].map(r=>r.dataset.id);
+  day.ex.forEach((x,n)=>{
+    const row=el("div","erow");row.dataset.id=x.id;
+    const h=el("button","handle","≡");h.type="button";h.setAttribute("aria-label",x.hu+": húzd az átrendezéshez (vagy fel/le nyíl)");
+    h.onpointerdown=e=>{e.preventDefault();h.setPointerCapture(e.pointerId);row.classList.add("drag");const y0=e.clientY;let base=row.offsetTop;
+      h.onpointermove=ev=>{const others=[...box.children].filter(r=>r!==row);
+        const nxt=others.find(r=>{const b=r.getBoundingClientRect();return ev.clientY<b.top+b.height/2})||null;
+        if(row.nextSibling!==nxt){box.insertBefore(row,nxt)}
+        row.style.transform="translateY("+(ev.clientY-y0-(row.offsetTop-base))+"px)"};
+      h.onpointerup=h.onpointercancel=()=>{h.onpointermove=h.onpointerup=h.onpointercancel=null;row.style.transform="";row.classList.remove("drag");
+        const now=ids();if(now.join()!==day.ex.map(x=>x.id).join())savePlan(day,now)}};
+    h.onkeydown=e=>{const a=ids(),i=a.indexOf(x.id),j=e.key==="ArrowUp"?i-1:e.key==="ArrowDown"?i+1:-1;if(j<0||j>=a.length)return;
+      e.preventDefault();[a[i],a[j]]=[a[j],a[i]];savePlan(day,a);const b=[...$("#list .erows").children][j];if(b)b.querySelector(".handle").focus()};
+    const nm=el("div","nm");nm.append(el("b",null,x.hu),el("small",null,(M[x.m]?M[x.m][0]+" · ":"")+x.scheme));
+    const rm=el("button","btn rm","Törlés");rm.type="button";rm.setAttribute("aria-label",x.hu+" törlése a napból");
+    rm.onclick=()=>savePlan(day,ids().filter(i=>i!==x.id));
+    row.append(h,nm,rm);box.append(row)});
+  // add from the catalog
+  const add=el("div","eadd");add.append(el("h3",null,"Gyakorlat hozzáadása"));
+  const q=el("input");q.type="search";q.placeholder="Keresés (pl. váll, bicepsz, gép)";q.setAttribute("aria-label","Gyakorlat keresése");
+  const res=el("div","erows");add.append(q,res);
+  const fill=()=>{res.textContent="";const t=q.value.trim().toLowerCase(),have=new Set(day.ex.map(x=>x.id));
+    Object.values(CAT).filter(x=>!have.has(x.id)).filter(x=>!t||(x.hu+" "+x.en+" "+(M[x.m]||[]).join(" ")).toLowerCase().includes(t))
+      .sort((a,b)=>(a.m||"").localeCompare(b.m||"")).forEach(x=>{const r=el("div","erow"),nm=el("div","nm");
+        nm.append(el("b",null,x.hu),el("small",null,(M[x.m]?M[x.m][0]+" · ":"")+x.en));
+        const b=el("button","btn","+ Hozzáad");b.type="button";b.setAttribute("aria-label",x.hu+" hozzáadása");b.onclick=()=>savePlan(day,ids().concat(x.id));
+        r.append(nm,b);res.append(r)})};
+  q.oninput=fill;fill();
+  const reset=el("button","btn","Eredeti terv visszaállítása");reset.type="button";
+  reset.onclick=()=>{const p=Object.assign({},S.plan);delete p[day.id];setSetting("plan",p)};
+  add.append(reset);list.append(add);
+}
 function setStatus(text,ok){$("#statusText").textContent=text;$("#status").classList.toggle("ok",!!ok)}
 let toastT=null;function toast(t){const e=$("#toast");e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,2600)}
 
@@ -726,6 +809,7 @@ function filterSettings(){const q=$("#search").value.trim().toLowerCase();
   for(const r of $("#settingsRows").children){if(r.classList.contains("set"))r.hidden=!!q&&!r.dataset.q.includes(q);else r.hidden=!!q}}
 $("#search").oninput=filterSettings;
 function openSheet(o){$("#sheet").hidden=!o;$("#scrim").hidden=!o;if(o)$("#search").focus();else $("#openSettings").focus()}
+$("#editBtn").onclick=()=>{editing=!editing;const b=$("#editBtn");b.textContent=editing?"Kész":"Szerkesztés";b.setAttribute("aria-pressed",String(editing));renderDay()};
 $("#openSettings").onclick=()=>openSheet(true);$("#closeSettings").onclick=()=>openSheet(false);$("#scrim").onclick=()=>openSheet(false);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#sheet").hidden)openSheet(false)});
 
