@@ -472,6 +472,8 @@ const CAT={};for(const d of DAYS)for(const x of d.ex)CAT[x.id]=CAT[x.id]||x;for(
 // default plan as ids; Chris 12-09: seated calf only (Kedd too), forearm on Kedd
 for(const d of DAYS)d.def=d.ex.map(x=>x.id);
 {const k=DAYS.find(d=>d.id==="wed");k.def=k.def.map(id=>id==="calfstand"?"calfseat":id)}
+// Chris 12-09: no flat chest press machine at his gym (never did it); Monday gets the preacher curl (short head) instead
+{const k=DAYS.find(d=>d.id==="tue");k.def=["inclinemach"].concat(k.def.filter(id=>id!=="chestpress"&&id!=="inclinemach"));k.def.splice(k.def.indexOf("inclinecurl")+1,0,"preacher")}
 function applyPlan(){for(const d of DAYS){const ids=S.plan&&Array.isArray(S.plan[d.id])?S.plan[d.id]:d.def;d.ex=ids.map(id=>CAT[id]).filter(Boolean)}}
 
 /* ---------- settings (one object, defaults in one place) ---------- */
