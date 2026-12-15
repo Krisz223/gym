@@ -944,6 +944,8 @@ const CAT={};for(const d of DAYS)for(const x of d.ex)CAT[x.id]=CAT[x.id]||x;for(
 const PLAN_DEF={tue:["inclinemach","pulldown","cablerow","reardelt","hammer"],wed:["legpress","legcurl","legext","calfseat"],
   fri:["inclinedb","pullup","fly","lateral","preacher","pushdown"],sat:["goblet","dbrdl","calfseat","abcrunch"]};
 for(const d of DAYS)d.def=PLAN_DEF[d.id];
+// swaps that are the same exercise as one with a live figure: log id -> figure id (the rest keep their drawing)
+const FIG={pulldown_alt:"pullup",inclinemach_alt:"inclinedb",inclinedb_alt:"inclinemach",inclinecurl_alt:"hammer",revcurl_alt:"hammer",legpress_alt:"goblet",goblet_alt:"legpress"};
 // beginner starting weights, used only while an exercise has no log: log id -> [kg, how it is counted]. "_alt" = the swap.
 // From public beginner strength tables at 50-60% of one max rep, rounded to plates that exist; sources in the project notes.
 // null = no added weight. Hand = per dumbbell, bar = bar included, help = the machine helps (more kg = easier).
@@ -1138,9 +1140,10 @@ function renderDay(){applyPlan();
       sr.append(t,f1,f2);sets.append(sr);
     }
     const pp=(swapped?cur.pics:x.pics)||[];
-    if(S.showPics&&!swapped&&AN.EX[x.id]){const p=el("div","pic anim2");
-      for(const v of AN.views(x.id)){const f=el("div","fig");f.dataset.id=x.id;f.dataset.view=v;f.setAttribute("role","img");
-        f.setAttribute("aria-label",cur.hu+": mozdulat ("+v+"), a dolgozó izom pirossal");f.innerHTML=AN.frame(x.id,1,v);ANIM.add(f);if(IO)IO.observe(f);p.append(f)}
+    const fid=swapped?FIG[id]:x.id;
+    if(S.showPics&&fid&&AN.EX[fid]){const p=el("div","pic anim2");
+      for(const v of AN.views(fid)){const f=el("div","fig");f.dataset.id=fid;f.dataset.view=v;f.setAttribute("role","img");
+        f.setAttribute("aria-label",cur.hu+": mozdulat ("+v+"), a dolgozó izom pirossal");f.innerHTML=AN.frame(fid,1,v);ANIM.add(f);if(IO)IO.observe(f);p.append(f)}
       card.append(p)}else
     if(S.showPics&&pp.length){const p=el("div","pic");const st=el("div","stack");
       const im=el("img");im.src=pp[0];im.alt=cur.hu+" rajz";im.onerror=()=>p.remove();st.append(im);

@@ -52,6 +52,11 @@ const w=dom.window,$=s=>w.document.querySelector(s),$$=s=>[...w.document.querySe
   const names=$$("#list .ex h2").map(h=>h.textContent).join("|");
   console.assert(names.includes("Ülő vádli")&&!names.includes("Álló vádli")&&names.split("|").length===4,"kedd "+names);
   console.assert($$("#list .ex > .pic.anim2 .fig svg").length===8,"two views on every Kedd card");
+  // a swap that has its own live figure shows it, not the old drawing
+  w.eval('setSetting("swaps",{legpress:1});openEx="legpress";renderDay()');
+  console.assert($$("#ex-legpress .fig").length===2&&$("#ex-legpress .fig").dataset.id==="goblet"&&!$("#ex-legpress .stack"),"swap uses the live figure");
+  console.assert(w.eval("Object.entries(FIG).every(([a,f])=>AN.EX[f]&&CAT[a.slice(0,-4)].alt)"),"FIG ids exist");
+  w.eval('setSetting("swaps",{});openEx=undefined;renderDay()');
   // progress: the Felső B incline DB press has today's entry only -> no trend yet, but the week box shows
   [...$$("#tabs button")].find(b=>b.textContent.includes("Felső B")).click();
   console.assert($("#weekBox .week")&&$("#weekBox .week").textContent.includes("edzés"),"week summary");
