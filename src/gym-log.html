@@ -1,257 +1,257 @@
 <title>Gym Log</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Figtree:wght@400;500;600;700&display=swap">
 <style>
-/* Layout: a phone logbook. Sticky header (day tabs + today's progress bar), one card per exercise like a page in a training diary:
-   last time + today's target up top, a set grid (set | kg | reps | tick) in weight-stack numerals, technique folded away.
-   The exercise you're on is lit; finished ones go quiet. Rest timer docked at the bottom with a draining bar.
-   House style: cream on warm charcoal (Paper for light). */
+/* Layout: one calm column. Header = day tabs + gear. The exercises are a plain list; only the one you're on is open,
+   with last time + today's aim in one line, the figures, three set rows and ONE big button. Everything else is in "Részletek".
+   Week summary, plan editing and tips are plain rows under the list; the rest timer only shows while you rest.
+   House style: cream on warm charcoal (Paper for light). System fonts only (New York / San Francisco on iPhone), nothing to download. */
 :root{
-  --bg:#141312; --panel:#1c1a18; --panel2:#262320; --text:#efe8dc; --muted:#9e9587; --border:#302c27;
-  --accent:#ecdfc4; --on-accent:#1b1915; --ok:#4bd27f; --warn:#f2a93b;
-  --head:"Barlow Condensed","Arial Narrow","Roboto Condensed",sans-serif;
-  --body:"Figtree","Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;
+  --bg:#141312; --panel:#1c1a18; --panel2:#262320; --text:#efe8dc; --muted:#a1988a; --border:#302c27;
+  --accent:#ecdfc4; --on-accent:#1b1915; --ok:#4bd27f; --warn:#f2a93b; --err:#f0766d;
+  --head:ui-serif,"New York","Sitka Heading","Sitka Text",Georgia,serif;
+  --body:system-ui,-apple-system,"Segoe UI Variable Text","Segoe UI",sans-serif;
   --picbg:#f4efe4; --pich:180px; --radius:14px; --fs:15px; --pad:16px; --speed:.18s; --shadow:0 12px 32px rgba(8,6,4,.5);
-  color-scheme:dark;
+  --hdr:60px; color-scheme:dark;
 }
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]){
-  --bg:#f1ece2; --panel:#fbf8f2; --panel2:#ffffff; --text:#272320; --muted:#7a7166; --border:#e0d7c6;
-  --accent:#2a2621; --on-accent:#f7f2e7; --ok:#14833f; --warn:#b5590a; --shadow:0 12px 30px rgba(70,55,30,.14); color-scheme:light}}
-:root[data-theme="light"]{
-  --bg:#f1ece2; --panel:#fbf8f2; --panel2:#ffffff; --text:#272320; --muted:#7a7166; --border:#e0d7c6;
-  --accent:#2a2621; --on-accent:#f7f2e7; --ok:#14833f; --warn:#b5590a; --shadow:0 12px 30px rgba(70,55,30,.14); color-scheme:light}
-body.dark{--bg:#141312;--panel:#1c1a18;--panel2:#262320;--text:#efe8dc;--muted:#9e9587;--border:#302c27;--accent:#ecdfc4;--on-accent:#1b1915;--ok:#4bd27f;--warn:#f2a93b;--shadow:0 12px 32px rgba(8,6,4,.5);color-scheme:dark}
-body.paper{--bg:#f1ece2;--panel:#fbf8f2;--panel2:#ffffff;--text:#272320;--muted:#7a7166;--border:#e0d7c6;--accent:#2a2621;--on-accent:#f7f2e7;--ok:#14833f;--warn:#b5590a;--shadow:0 12px 30px rgba(70,55,30,.14);color-scheme:light}
+  --bg:#f1ece2; --panel:#fbf8f2; --panel2:#ffffff; --text:#272320; --muted:#6b6358; --border:#e0d7c6;
+  --accent:#2a2621; --on-accent:#f7f2e7; --ok:#12713a; --warn:#9a4b06; --err:#b3332a; --shadow:0 12px 30px rgba(70,55,30,.14); color-scheme:light}}
+:root[data-theme="light"],body.paper{
+  --bg:#f1ece2; --panel:#fbf8f2; --panel2:#ffffff; --text:#272320; --muted:#6b6358; --border:#e0d7c6;
+  --accent:#2a2621; --on-accent:#f7f2e7; --ok:#12713a; --warn:#9a4b06; --err:#b3332a; --shadow:0 12px 30px rgba(70,55,30,.14); color-scheme:light}
+body.dark{--bg:#141312;--panel:#1c1a18;--panel2:#262320;--text:#efe8dc;--muted:#a1988a;--border:#302c27;--accent:#ecdfc4;--on-accent:#1b1915;--ok:#4bd27f;--warn:#f2a93b;--err:#f0766d;--shadow:0 12px 32px rgba(8,6,4,.5);color-scheme:dark}
 body{
-  --line:color-mix(in srgb,var(--text) 8%,transparent);
+  --line:color-mix(in srgb,var(--text) 9%,transparent);
   --hover:color-mix(in srgb,var(--text) 6%,transparent);
   --soft:color-mix(in srgb,var(--accent) 12%,transparent);
-  --okSoft:color-mix(in srgb,var(--ok) 15%,transparent);
-  margin:0;background:var(--bg);color:var(--text);font-family:var(--body);font-size:var(--fs);line-height:1.5;
+  --side:max(16px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));
+  margin:0;background:var(--bg);color:var(--text);font-family:var(--body);font-size:var(--fs);line-height:1.45;
+  -webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;
 }
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 img{max-width:100%}
 button,input,select,textarea{font:inherit;color:inherit}
+button,summary,label{touch-action:manipulation}
+button,summary{user-select:none;-webkit-user-select:none}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 svg.i{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
-/* sticky header */
+/* header: days + gear, thin progress line as its bottom edge */
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
-.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:6;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.top-in{max-width:560px;margin:0 auto;padding-block:12px 12px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:10px}
-.brand{display:flex;align-items:center;gap:10px}
-.brand h1{font-family:var(--head);font-weight:700;font-size:1.45rem;letter-spacing:.02em;text-transform:uppercase;margin:0;line-height:1}
-.brand .sub{color:var(--muted);font-size:.8em;margin:0}
-.icon-btn{margin-left:auto;width:40px;height:40px;border-radius:999px;border:1px solid var(--border);background:transparent;display:grid;place-items:center;cursor:pointer;color:var(--muted);flex:none}
-.icon-btn svg{width:20px;height:20px}
-.icon-btn:hover{background:var(--hover);color:var(--text)}
-.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.seg button{border:1px solid var(--border);background:var(--panel);border-radius:12px;padding:6px 4px 7px;cursor:pointer;display:flex;flex-direction:column;align-items:center;line-height:1.15;min-width:0}
-.seg button span{font-size:.72em;color:var(--muted);white-space:nowrap}
-.seg button b{font-family:var(--head);font-weight:700;font-size:1.08em;letter-spacing:.02em;text-transform:uppercase;white-space:nowrap}
-.seg button:hover{background:var(--hover)}
-.seg button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
-.seg button[aria-selected="true"] span{color:var(--on-accent);opacity:.7}
-.seg button.fin span{color:var(--ok)}
-.prog{display:flex;align-items:center;gap:10px;font-size:.8em;color:var(--muted)}
-.prog .bar{flex:1;height:6px;border-radius:99px;background:var(--panel2);overflow:hidden}
-.prog .bar i{display:block;height:100%;width:0;background:var(--ok);border-radius:99px;transition:width .3s ease}
-.prog b{font-family:var(--head);font-size:1.15em;color:var(--text);font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:6;background:var(--bg)}
+.top-in{max-width:560px;height:var(--hdr);margin:0 auto;padding-inline:var(--side);display:flex;align-items:center;gap:4px}
+.seg{flex:1;min-width:0;display:flex;justify-content:space-between;margin-left:-10px}
+.seg button{position:relative;min-height:44px;padding:0 10px;border:0;background:none;border-radius:12px;color:var(--muted);font-size:.95em;white-space:nowrap;cursor:pointer}
+.seg button:hover{color:var(--text)}
+.seg button[aria-selected="true"]{color:var(--text);background:var(--soft)}
+.seg button.fin{color:var(--ok)}
+.icon-btn{width:44px;height:44px;margin-right:-10px;border:0;border-radius:12px;background:none;display:grid;place-items:center;cursor:pointer;color:var(--muted);flex:none}
+.icon-btn svg{width:22px;height:22px}
+.icon-btn:hover{color:var(--text)}
+.bar{height:2px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .3s ease}
 
-.wrap{max-width:560px;margin:0 auto;padding-block:18px 140px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:14px}
-.dayhead{display:flex;flex-direction:column;gap:6px;padding-inline:2px}
-.dayhead h2{font-family:var(--head);font-weight:700;font-size:2.1rem;text-transform:uppercase;letter-spacing:.01em;margin:0;line-height:1;text-wrap:balance}
-.dayhead p{margin:0;color:var(--muted);font-size:.9em}
-.meta{display:flex;gap:6px;flex-wrap:wrap}
-.meta span{font-size:.78em;color:var(--muted);border:1px solid var(--border);border-radius:99px;padding:2px 10px;font-variant-numeric:tabular-nums}
+.wrap{max-width:560px;margin:0 auto;padding:20px var(--side) 140px}
+.dayhead{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:2px 12px;margin-bottom:14px}
+.dayhead h1{font-family:var(--head);font-weight:600;font-size:2rem;letter-spacing:-.01em;margin:0;line-height:1.15}
+.dayhead p{margin:0;color:var(--muted);font-size:.93em}
+.dayhead .r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+#progText{font-size:1.05em;font-weight:600}
 
-/* exercise cards */
-.list{display:flex;flex-direction:column;gap:12px}
-.ex{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:var(--pad);display:flex;flex-direction:column;gap:12px}
-.ex.current{border-color:color-mix(in srgb,var(--accent) 55%,var(--border));box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 25%,transparent)}
-.ex.done{background:color-mix(in srgb,var(--panel) 70%,var(--bg))}
-.ex.done .title h3,.ex.done .info{opacity:.6}
-.exhead{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:start}
-.num{width:34px;height:34px;border-radius:10px;background:var(--panel2);border:1px solid var(--border);display:grid;place-items:center;font-family:var(--head);font-weight:700;font-size:1.15rem;color:var(--muted)}
-.ex.current .num{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
-.ex.done .num{background:var(--okSoft);border-color:transparent;color:var(--ok)}
+/* exercises: rows; the open one is the only panel on the page */
+.list{display:flex;flex-direction:column}
+.ex{display:flex;flex-direction:column;gap:14px;scroll-margin-top:calc(var(--hdr) + 12px + env(safe-area-inset-top,0px))}
+.ex+.ex:not(.open){border-top:1px solid var(--line)}
+.ex.open+.ex:not(.open){border-top-color:transparent}
+.ex.open{background:var(--panel);border-radius:calc(var(--radius) + 4px);padding:0 var(--pad) 4px;margin:6px -10px}
+.ex:not(.open)>:not(.exhead){display:none}
+.exhead{position:relative;display:grid;grid-template-columns:24px 1fr auto;gap:14px;align-items:center;padding:12px 0;min-height:64px}
+.ex.open .exhead{padding:14px 0 0;min-height:0}
+.exhead h2 button{border:0;background:none;padding:0;margin:0;font-weight:inherit;text-align:left;cursor:pointer}
+.exhead h2 button::after{content:"";position:absolute;inset:0}
+.exhead h2 button:focus-visible{outline:0}.exhead:has(button:focus-visible){outline:2px solid var(--accent);border-radius:12px}
+.ring{width:24px;height:24px;display:grid;place-items:center;border-radius:50%;color:var(--on-accent);
+  background:conic-gradient(var(--ok) var(--p,0%),var(--border) 0);-webkit-mask:radial-gradient(circle,#0000 8.5px,#000 9px);mask:radial-gradient(circle,#0000 8.5px,#000 9px)}
+.ring svg{width:15px;height:15px;stroke-width:2.6}
+.ex.done .ring{background:var(--ok);-webkit-mask:none;mask:none}
+.ex.skipped .ring{background:var(--err)}
 .title{min-width:0}
-.title h3{margin:0;font-size:1.05rem;font-weight:700;line-height:1.25}
-.title .sub{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px}
-.chip{border-radius:99px;padding:1px 9px;background:var(--soft);font-weight:600;font-size:.75em;white-space:nowrap}
-.en{color:var(--muted);font-size:.78em}
-.scheme{font-family:var(--head);font-weight:700;font-size:1.25rem;letter-spacing:.02em;white-space:nowrap;font-variant-numeric:tabular-nums}
-.scheme small{display:block;font-family:var(--body);font-weight:500;font-size:.55em;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:right}
-/* progress: per-exercise trend + weekly summary */
-.trend{display:flex;align-items:center;gap:10px;font-size:.85em;color:var(--muted)}
-.trend svg{flex:1;height:44px;min-width:0}.trend b{color:var(--text)}
-.trend .up{color:var(--ok)}.trend .down{color:#e5534b}
-.week{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;font-size:.9em;display:grid;gap:4px}
-.week b{font-family:var(--head);text-transform:uppercase;letter-spacing:.04em}.week .up{color:var(--ok)}.week .stall{color:var(--warn)}
-.info{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.info>div{border-radius:10px;padding:8px 10px;background:var(--panel2);min-width:0}
-.info small{display:block;font-size:.68em;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
-.info b{font-weight:600;font-size:.88em;line-height:1.35;display:block;font-variant-numeric:tabular-nums}
-.info .target{background:var(--soft)}
-.info .target.up{background:var(--okSoft)}
-.info .target.up b,.info .target.up small{color:var(--ok)}
-.info.solo{grid-template-columns:1fr}
+.title h2{margin:0;font-size:1.1em;font-weight:600;line-height:1.3}
+.ex.open .title h2{font-size:1.28em}
+.title p{margin:1px 0 0;color:var(--muted);font-size:.9em;font-variant-numeric:tabular-nums}
+.ex.skipped .title p{color:var(--err)}
+.ex.done:not(.open) h2{color:var(--muted)}
+.chev{width:18px;height:18px;color:var(--muted);flex:none;transition:transform var(--speed)}
+.ex.open .exhead .chev,details[open]>summary .chev{transform:rotate(90deg)}
 
-/* set grid */
-.sets{display:flex;flex-direction:column;gap:6px}
-.sethead,.setrow{display:grid;grid-template-columns:34px 1fr 1fr 46px;gap:8px;align-items:center}
-.sethead span{font-size:.66em;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;text-align:center}
-.sethead span:first-child{text-align:left}
-.setrow .n{font-family:var(--head);font-weight:700;font-size:1.2rem;color:var(--muted)}
-.field{position:relative;min-width:0}
-.field input{width:100%;background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:8px 34px 8px 10px;font-family:var(--head);font-weight:700;font-size:1.35rem;letter-spacing:.02em;font-variant-numeric:tabular-nums;outline:none;text-align:center;min-height:46px}
-.field input::placeholder{color:color-mix(in srgb,var(--muted) 70%,transparent)}
-.field input:focus{border-color:var(--accent)}
-.field em{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-style:normal;font-size:.72em;color:var(--muted);pointer-events:none}
-.setrow.done .field input{border-color:color-mix(in srgb,var(--ok) 45%,transparent);background:var(--okSoft)}
-.tick{width:46px;height:46px;border-radius:12px;border:1.5px solid var(--border);background:var(--panel2);cursor:pointer;display:grid;place-items:center;color:var(--muted);padding:0}
-.tick svg{width:22px;height:22px}
-.tick:hover{border-color:var(--accent);color:var(--text)}
-.tick[aria-pressed="true"]{background:var(--ok);border-color:var(--ok);color:var(--on-accent)}
-
-/* technique, folded */
-details.tech{border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column}
-details.tech summary{cursor:pointer;color:var(--muted);font-size:.85em;font-weight:600;list-style:none;display:flex;align-items:center;gap:6px}
-details.tech summary::-webkit-details-marker{display:none}
-details.tech summary::before{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform var(--speed)}
-details.tech[open] summary::before{transform:rotate(45deg)}
-details.tech>*+*{margin-top:10px}
-.muscle{display:flex;gap:6px;align-items:center;font-size:.85em}
-.pic{background:var(--picbg);border-radius:10px;display:flex;justify-content:center;padding:8px}
+.aim{margin:0;font-size:.95em;color:var(--muted);font-variant-numeric:tabular-nums}
+.aim b{font-weight:600;color:var(--text)}
+.aim b.up{color:var(--ok)}
+.pic{background:var(--picbg);border-radius:var(--radius);display:flex;justify-content:center;padding:8px;overflow:hidden}
 .pic img{display:block;max-width:100%;max-height:var(--pich);height:auto;object-fit:contain}
 .pic.anim2{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px}.pic.anim2 svg{width:100%;height:auto;display:block}
 .pic .stack{display:grid;place-items:center}.pic .stack img{grid-area:1/1}
 .pic img.f2{animation:flip 1.6s steps(1,end) infinite;opacity:0}.pic img.f1{animation:flip1 1.6s steps(1,end) infinite}
 @keyframes flip{0%{opacity:0}50%{opacity:1}100%{opacity:0}}@keyframes flip1{0%{opacity:1}50%{opacity:0}100%{opacity:1}}
-.what{color:var(--muted);font-size:.88em}
-.what b{color:var(--text);font-weight:600}
+
+/* sets: plain numbers; only the next set looks like a form. The round number is also the done / undo switch. */
+.sets{display:flex;flex-direction:column;gap:4px}
+.setrow{display:grid;grid-template-columns:44px 1fr 1fr;gap:8px;align-items:center}
+.tick{width:44px;height:48px;border:0;background:none;padding:0;cursor:pointer;display:grid;place-items:center;font-weight:600;color:var(--muted)}
+.tick i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;border:1.5px solid var(--border)}
+.tick svg{width:17px;height:17px;stroke-width:2.6}
+.setrow.next .tick{color:var(--text)}.setrow.next .tick i{border-color:var(--muted)}
+.tick[aria-pressed="true"] i{background:var(--ok);border-color:var(--ok);color:var(--on-accent)}
+.field{position:relative;min-width:0;display:block}
+.field input{width:100%;height:48px;border:1px solid transparent;border-radius:calc(var(--radius) - 4px);background:transparent;padding:0 42px;font-weight:600;font-size:max(16px,1.3em);font-variant-numeric:tabular-nums;text-align:center;outline:none;color:var(--muted);appearance:textfield;-moz-appearance:textfield}
+.field input::-webkit-inner-spin-button,.field input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.setrow.next input{background:var(--panel2);border-color:var(--border);color:var(--text)}
+.setrow.done input{color:var(--text)}
+.field input:focus{border-color:var(--accent);background:var(--panel2);color:var(--text)}
+.field em{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-style:normal;font-size:.82em;color:var(--muted);pointer-events:none}
+
+/* the one main button */
+.main{width:100%;min-height:54px;border:0;border-radius:var(--radius);background:var(--accent);color:var(--on-accent);font-size:1.1em;font-weight:600;cursor:pointer;font-variant-numeric:tabular-nums}
+.main:hover{background:color-mix(in srgb,var(--accent) 90%,var(--text))}
+body:not(.still) .main:active{transform:translateY(1px)}
+
+/* folded things */
+summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
+summary::-webkit-details-marker{display:none}
+.tech{margin-top:-6px}
+.tech>summary{color:var(--muted);font-size:.95em}
+.tech-in{display:flex;flex-direction:column;gap:16px;padding:4px 0 10px}
+.tech-in p{margin:0;max-width:65ch}
+.trend{display:flex;align-items:center;gap:14px;font-size:.92em;color:var(--muted);font-variant-numeric:tabular-nums}
+.trend svg{flex:1;height:44px;min-width:0}.trend b{color:var(--text)}
+.trend .up{color:var(--ok)}.trend .down{color:var(--err)}
+.what{color:var(--muted)}
 .what.swapped{color:var(--warn)}
-.how{display:flex;flex-direction:column;gap:8px;background:var(--panel2);border-radius:10px;padding:10px 12px;font-size:.88em}
-.how div{display:grid;grid-template-columns:84px 1fr;gap:8px}
-.how b{font-weight:600;color:var(--muted);font-size:.86em;text-transform:uppercase;letter-spacing:.05em;padding-top:2px}
-.how div.warn b{color:var(--warn)}
-.tools{display:flex;gap:6px;flex-wrap:wrap}
-.link{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);border-radius:99px;padding:5px 12px;font-size:.82em;color:var(--text);text-decoration:none;background:transparent;cursor:pointer}
-.link:hover{background:var(--hover)}
-.link svg{width:15px;height:15px}
-.link[aria-pressed="true"]{background:color-mix(in srgb,var(--warn) 15%,transparent);border-color:color-mix(in srgb,var(--warn) 45%,transparent)}
+.how{display:flex;flex-direction:column;gap:12px;margin:0}
+.how dt{font-weight:600}.how dd{margin:2px 0 0;color:var(--muted);max-width:65ch}
+.how .warn dt{color:var(--warn)}
+.tools{display:flex;flex-direction:column}
+.link{display:flex;align-items:center;gap:12px;min-height:48px;border:0;border-top:1px solid var(--line);padding:0;color:var(--text);text-decoration:none;text-align:left;background:none;cursor:pointer}
+.link svg{width:20px;height:20px;color:var(--muted);flex:none}
 
-.rules{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:12px 16px}
-.rules>summary{cursor:pointer;font-family:var(--head);font-weight:700;font-size:1.1rem;text-transform:uppercase;letter-spacing:.03em}
-.rules h3{font-family:var(--head);font-weight:700;font-size:1rem;text-transform:uppercase;letter-spacing:.04em;margin:14px 0 6px;color:var(--muted)}
-.rules ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;color:var(--muted);font-size:.9em}
+/* rows under the list */
+.more{margin-top:26px;border-top:1px solid var(--line)}
+.more summary,.rowbtn{width:100%;min-height:54px;font-weight:500}
+.rowbtn{display:flex;align-items:center;justify-content:space-between;border:0;background:none;padding:0;text-align:left;cursor:pointer}
+.rowbtn,.rules,.week{border-bottom:1px solid var(--line)}
+.more .val{margin-left:auto;color:var(--muted);font-weight:400;font-size:.93em;font-variant-numeric:tabular-nums}
+.week-in{display:grid;gap:10px;padding-bottom:16px}.week-in p{margin:0}.week-in b{display:block;font-weight:600}.week-in .up b{color:var(--ok)}.week-in .stall b{color:var(--warn)}
+.week-in span{color:var(--muted)}
+.rules h3{font-size:1em;font-weight:600;margin:14px 0 8px}
+.rules h3:first-of-type{margin-top:0}
+.rules ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px;color:var(--muted);font-size:.95em;max-width:65ch}
 .rules b{color:var(--text);font-weight:600}
-.credit{font-size:.78em;color:var(--muted);margin:12px 0 0}
-.status{font-size:.8em;color:var(--muted);text-align:center;display:flex;justify-content:center;align-items:center;gap:6px;margin:0}
-.status .dot{width:7px;height:7px;border-radius:50%;background:var(--muted)}
-.status.ok .dot{background:var(--ok)}
+.credit{font-size:.85em;color:var(--muted);margin:14px 0 16px}
+.status{font-size:.85em;color:var(--muted);text-align:center;margin:22px 0 0}
 
-/* rest timer dock */
-.dock{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--panel);border-top:1px solid var(--border);
-  padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
-.dockbar{position:absolute;left:0;top:-1px;height:3px;width:0;background:var(--accent);transition:width .25s linear}
-.dock-in{max-width:560px;margin:0 auto;display:flex;align-items:center;gap:8px}
-.dock .label{font-size:.68em;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
-.clock{font-family:var(--head);font-weight:700;font-size:2rem;min-width:76px;text-align:center;font-variant-numeric:tabular-nums;margin-left:auto;line-height:1}
+/* rest timer + skip reminder: a floating bar, only there when needed */
+.dock{position:fixed;left:0;right:0;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:5;padding-inline:12px;pointer-events:none}
+.dock.top-pos{bottom:auto;top:calc(var(--hdr) + 10px + env(safe-area-inset-top,0px))}
+.dock>div{pointer-events:auto;max-width:536px;margin:0 auto;background:var(--panel2);border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow)}
+.dock-in{position:relative;display:flex;align-items:center;gap:2px;padding:8px 6px 8px 18px;overflow:hidden}
+.dockbar{position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--accent);transition:width .25s linear}
+.clock{font-weight:600;font-size:1.6rem;min-width:88px;font-variant-numeric:tabular-nums;line-height:1;margin-right:auto}
 .clock.go{color:var(--ok)}
-.btn{border-radius:99px;padding:8px 14px;cursor:pointer;font-weight:600;border:1px solid var(--border);background:transparent}
+.btn{min-height:44px;border:0;border-radius:12px;padding:0 13px;cursor:pointer;font-weight:600;background:none;white-space:nowrap}
 .btn:hover{background:var(--hover)}
-/* skipped-exercise reminder: sits on top of the rest timer, red but quiet */
-.skipbar{max-width:560px;margin:0 auto 8px;display:flex;align-items:center;gap:8px;padding:8px 8px 8px 12px;border-radius:12px;
-  background:color-mix(in srgb,#e5534b 14%,var(--panel));border:1px solid color-mix(in srgb,#e5534b 55%,transparent)}
-.skipbar .go{flex:1;min-width:0;text-align:left;background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.skipbar .go b{color:#e5534b}
-.skipbar .btn{font-size:.85rem;padding:5px 11px}
-.ex.skipped{border-color:color-mix(in srgb,#e5534b 60%,var(--border));box-shadow:0 0 0 1px color-mix(in srgb,#e5534b 30%,transparent)}
-.ex.skipped .num{background:#e5534b;border-color:#e5534b;color:#fff}
+#tStop{min-width:100px}
+.dock .skipbar{margin-bottom:8px;display:flex;align-items:center;padding:4px 6px 4px 18px;background:color-mix(in srgb,var(--err) 12%,var(--panel2));border-color:color-mix(in srgb,var(--err) 40%,transparent)}
+.skipbar .go{flex:1;min-width:0;min-height:44px;text-align:left;background:none;border:0;padding:0;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.skipbar .go b{color:var(--err)}
+
 /* plan editor: drag the handle, remove, add */
-.dayhead{position:relative}.dayhead h2{padding-right:120px}.editbtn{position:absolute;right:0;top:0;font-size:.85rem;padding:6px 12px}
-.erows{display:flex;flex-direction:column;gap:8px}
-.erow{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:8px 8px 8px 4px}
-.erow.drag{box-shadow:var(--shadow);border-color:var(--accent);position:relative;z-index:2}
-.erow .handle{touch-action:none;cursor:grab;background:none;border:0;color:var(--muted);font-size:1.4rem;line-height:1;padding:8px 10px}
-.erow .nm{flex:1;min-width:0}.erow .nm b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.erow .nm small{color:var(--muted)}
-.erow .rm{border-color:color-mix(in srgb,#e5534b 50%,var(--border));color:#e5534b}
-.eadd{margin-top:16px;display:flex;flex-direction:column;gap:8px}
-.eadd h3{margin:0;font-size:1rem}.eadd input{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--panel2);color:var(--text);font:inherit}
-.eadd .erow{padding-left:12px}
-.dock .btn{font-family:var(--head);font-size:1.05rem;letter-spacing:.02em;padding:6px 13px}
+.erows{display:flex;flex-direction:column}
+.erow{display:flex;align-items:center;gap:8px;min-height:60px;border-bottom:1px solid var(--line);background:var(--bg)}
+.erow.drag{box-shadow:var(--shadow);border-radius:12px;background:var(--panel2);position:relative;z-index:2}
+.erow .handle{touch-action:none;cursor:grab;background:none;border:0;color:var(--muted);width:44px;height:44px;margin-left:-10px;display:grid;place-items:center}
+.erow .handle svg{width:20px;height:20px}
+.erow .nm{flex:1;min-width:0}.erow .nm b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.erow .nm small{color:var(--muted);font-size:.88em}
+.erow .rm{color:var(--err);font-weight:500;margin-right:-10px}
+.eadd{margin-top:28px;display:flex;flex-direction:column;gap:10px}
+.eadd h2{margin:0;font-size:1.1em;font-weight:600}
+.eadd .erow .btn{margin-right:-10px}
+.eadd>.btn{border:1px solid var(--border);margin-top:10px}
+.search,.eadd input{width:100%;min-height:46px;background:var(--panel2);border:1px solid var(--border);border-radius:12px;padding:0 14px;outline:none;font-size:max(16px,1em)}
+.search:focus,.eadd input:focus{border-color:var(--accent)}
+::placeholder{color:var(--muted);opacity:1}
 
-/* settings sheet */
-.scrim{position:fixed;inset:0;background:color-mix(in srgb,#000 45%,transparent);z-index:20}
-.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;max-height:86vh;overflow:auto;background:var(--panel);border-top:1px solid var(--border);
-  border-radius:20px 20px 0 0;box-shadow:var(--shadow);
-  padding:8px max(16px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
-.sheet-in{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:4px}
-.grab{width:40px;height:4px;border-radius:2px;background:var(--border);margin:4px auto 10px}
-.sheet-top{display:flex;align-items:center;gap:8px;margin-bottom:6px}
-.sheet-top h2{font-family:var(--head);font-weight:700;font-size:1.4rem;text-transform:uppercase;margin:0}
-.search{width:100%;background:var(--panel2);border:1px solid var(--border);border-radius:99px;padding:8px 14px;outline:none;margin-bottom:6px}
-.search:focus{border-color:var(--accent)}
-.sec{font-family:var(--head);font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-size:.95em;margin:14px 2px 2px}
-.set{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 2px;border-bottom:1px solid var(--line)}
-.set .lbl{min-width:0}
-.set .lbl div{font-weight:600}
-.set .lbl small{display:block;color:var(--muted);font-size:.85em}
-.toggle{display:inline-flex;align-items:center;gap:8px;border:0;background:transparent;cursor:pointer;color:var(--muted);padding:4px 2px;font-size:.9em}
-.toggle i{width:36px;height:22px;border-radius:999px;background:var(--border);position:relative;flex:none}
-.toggle i::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--muted)}
-.toggle[aria-checked="true"] i{background:color-mix(in srgb,var(--ok) 55%,transparent)}
-.toggle[aria-checked="true"] i::after{left:17px;background:var(--panel2)}
-.pills{display:inline-flex;background:var(--panel2);border:1px solid var(--border);border-radius:999px;padding:3px;flex:none}
-.pills button{border:0;background:transparent;border-radius:999px;padding:4px 10px;cursor:pointer;font-size:.86em;color:var(--muted)}
-.pills button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
-.set input[type=range]{width:130px;accent-color:var(--accent);flex:none}
-.set input[type=color]{width:36px;height:28px;border:1px solid var(--border);border-radius:8px;background:none;padding:2px;flex:none}
-.set .num{width:70px;height:auto;display:block;background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:5px 8px;text-align:right;flex:none;font-family:var(--body);font-size:1em;color:var(--text)}
-.data-box{width:100%;min-height:90px;background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:10px;font-family:Consolas,monospace;font-size:.8em;margin-top:6px}
-.row-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:30;background:var(--panel2);border:1px solid var(--border);border-radius:999px;padding:8px 16px;box-shadow:var(--shadow);font-size:.9em;max-width:calc(100% - 32px)}
+/* settings sheet: sections folded, search opens them */
+.scrim{position:fixed;inset:0;background:color-mix(in srgb,#000 50%,transparent);z-index:20}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;height:88vh;height:88dvh;overflow:auto;overscroll-behavior:contain;background:var(--panel);
+  border-radius:22px 22px 0 0;box-shadow:var(--shadow);padding:0 var(--side) calc(24px + env(safe-area-inset-bottom,0px));outline:none}
+.sheet-in{max-width:560px;margin:0 auto}
+.sheet-top{position:sticky;top:0;z-index:1;background:var(--panel);display:flex;align-items:center;justify-content:space-between;padding:14px 0 10px}
+.sheet-top h2{font-family:var(--head);font-weight:600;font-size:1.5rem;margin:0}
+.sheet-top .btn{margin-right:-13px}
+.search{margin-bottom:10px}
+.sec{border-bottom:1px solid var(--line)}
+.sec>summary{min-height:52px;font-weight:600}
+.set{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 14px;padding:10px 0;min-height:56px}
+.set .lbl{flex:1 1 150px;min-width:0}
+.set .lbl small{display:block;color:var(--muted);font-size:.87em}
+.toggle{display:grid;place-items:center;width:52px;height:44px;border:0;background:none;cursor:pointer;padding:0}
+.toggle i{width:46px;height:28px;border-radius:99px;background:var(--border);position:relative}
+.toggle i::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--muted)}
+.toggle[aria-checked="true"] i{background:var(--accent)}
+.toggle[aria-checked="true"] i::after{left:21px;background:var(--on-accent)}
+.pills{display:inline-flex;background:var(--panel2);border-radius:12px;padding:3px;flex:none;max-width:100%}
+.pills button{border:0;background:none;border-radius:9px;min-height:38px;padding:0 11px;cursor:pointer;font-size:.92em;color:var(--muted)}
+.pills button[aria-pressed="true"]{background:var(--soft);color:var(--text)}
+.set input[type=range]{width:130px;height:44px;accent-color:var(--accent);flex:none}
+.set input[type=color]{width:48px;height:44px;border:1px solid var(--border);border-radius:10px;background:none;padding:3px;flex:none}
+.set .num{width:78px;height:44px;background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:0 10px;text-align:right;flex:none;font-size:max(16px,1em);font-variant-numeric:tabular-nums}
+.data-box{width:100%;min-height:90px;background:var(--panel2);border:1px solid var(--border);border-radius:12px;padding:10px;font-size:16px}
+.row-btns{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0 0 -13px}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:30;background:var(--panel2);border:1px solid var(--border);border-radius:14px;padding:10px 16px;box-shadow:var(--shadow);font-size:.95em;width:max-content;max-width:calc(100% - 32px)}
 
-@media (max-width:380px){.info{grid-template-columns:1fr}.seg button b{font-size:.95em}}
-body:not(.still) .seg button,body:not(.still) .btn,body:not(.still) .tick,body:not(.still) .toggle i,body:not(.still) .toggle i::after,body:not(.still) .icon-btn{transition:all var(--speed) ease}
+@media (max-width:374px){.seg button{padding:0 7px;font-size:.86em}.field input{padding:0 34px 0 8px}}
+body:not(.still) :is(.seg button,.btn,.toggle i,.toggle i::after,.icon-btn,.main,.tick i){transition:background-color var(--speed) ease,color var(--speed) ease,border-color var(--speed) ease,transform var(--speed) ease}
+body:not(.still) .toggle i::after{transition:left var(--speed) ease,background-color var(--speed) ease}
 body:not(.still) .sheet{animation:rise calc(var(--speed) * 1.4) ease}
+body:not(.still) .ex.fresh>:not(.exhead){animation:show calc(var(--speed) * 1.3) ease-out}
 @keyframes rise{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
+@keyframes show{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){*:not(.f1):not(.f2){animation:none!important;transition:none!important}}
 </style>
 
 <header class="top">
   <div class="top-in">
-    <div class="brand">
-      <div><h1>Edzésnapló</h1><p class="sub">Felső/alsó · hétfő, kedd, csütörtök, péntek</p></div>
-      <button class="icon-btn" id="openSettings" type="button" aria-label="Testreszabás">
-        <svg class="i" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
-      </button>
-    </div>
     <nav class="seg" role="tablist" id="tabs" aria-label="Edzésnap"></nav>
-    <div class="prog" aria-live="polite"><div class="bar"><i id="progFill"></i></div><span><b id="progText">0/0</b> sorozat ma</span></div>
+    <button class="icon-btn" id="openSettings" type="button" aria-label="Beállítások">
+      <svg class="i" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+    </button>
   </div>
+  <div class="bar"><i id="progFill"></i></div>
 </header>
 
 <main class="wrap">
-  <div class="dayhead"><button class="btn editbtn" id="editBtn" type="button" aria-pressed="false">Szerkesztés</button><h2 id="dayTitle"></h2><p id="dayNote"></p><div class="meta" id="dayMeta"></div></div>
+  <div class="dayhead"><h1 id="dayTitle"></h1><span class="r" id="progText" aria-live="polite"></span><button class="btn" id="editDone" type="button" hidden>Kész</button><p id="dayNote"></p><p class="r" id="dayTime"></p></div>
   <div class="list" id="list"></div>
-  <details class="rules" id="rules"><summary>Tippek és szabályok</summary>
+  <div class="more" id="more">
+  <div id="weekBox"></div>
+  <button class="rowbtn" id="editBtn" type="button">Terv szerkesztése<svg class="i chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+  <details class="rules" id="rules"><summary>Tippek és szabályok<svg class="i chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></summary>
     <h3>Első alkalom a gépeken</h3>
     <ul>
       <li>Minden gépen van egy <b>matrica rajzzal</b>: megmutatja a mozdulatot és hogy melyik izmot edzi.</li>
       <li>Az ülést, támlát, párnát egy <b>színes (gyakran sárga vagy piros) fogantyúval vagy kihúzható pöckkel</b> állítod. Ha billeg, nem kattant be.</li>
       <li>A súlyt a <b>súlyoszlopba dugott tűvel</b> választod: minél lejjebb dugod, annál nehezebb.</li>
       <li>Minden gépen <b>könnyű súllyal kezdj</b>, és nézd meg, jól ülsz-e. Az edzők és a recepció általában ingyen megmutatják a gépet: nyugodtan kérdezz.</li>
-      <li>A <b>Videó</b> gomb minden gyakorlatnál YouTube-on a helyes technikát keresi meg.</li>
+      <li>A gyakorlat <b>Részletek</b> sora alatt van a beállítás, a mozdulat, egy YouTube-videó és a csere, ha foglalt a gép.</li>
     </ul>
     <h3>Szabályok</h3>
     <ul>
       <li><b>Bemelegítés:</b> 5 perc bicikli vagy futópad, aztán az első gyakorlat előtt 1 könnyű sorozat (kb. fele súly, 10 ismétlés). Ez nem számít bele a 3 sorozatba.</li>
-      <li><b>3 kemény sorozat</b> minden gyakorlatból, <b>8–12 ismétlés</b>. A végén maradjon <b>1–2 ismétlés a tankban</b>: még bírnád, de nem sokat.</li>
-      <li><b>Mikor nehezebb?</b> Minden sorozat után írd be a súlyt és az ismétlést, és nyomd meg a <b>pipát</b>: elmenti, és indítja a pihenőt. Ha üresen hagyod az ismétlést, a szürke célszámot menti. Ha minden sorozatban megvan a felső szám (pl. 12), legközelebb nehezebbet ajánl; ha nem, 1-gyel több ismétlést.</li>
-      <li><b>Pihenő:</b> 2 perc a nagy gyakorlatok után (első kettő), 90 mp a kicsik után. Az alsó sávon indítod.</li>
+      <li><b>3 kemény sorozat</b> minden gyakorlatból: nagy gyakorlatnál <b>8–12 ismétlés</b>, kis izomnál <b>10–15</b>. A végén maradjon <b>1–2 ismétlés a tankban</b>: még bírnád, de nem sokat.</li>
+      <li><b>Mikor nehezebb?</b> Minden sorozat után írd be a súlyt és az ismétlést, és nyomd meg a <b>sorozat kész</b> gombot: elmenti, és indítja a pihenőt. Ha elrontottad, a zöld pipára bökve visszavonod. Ha üresen hagyod az ismétlést, a szürke célszámot menti. Ha minden sorozatban megvan a felső szám (pl. 12), legközelebb nehezebbet ajánl; ha nem, 1-gyel több ismétlést.</li>
+      <li><b>Pihenő:</b> 2 perc a nagy gyakorlatok után (első kettő), 90 mp a kicsik után. Magától indul minden sorozat után.</li>
       <li><b>Lassan lefelé:</b> 2–3 mp alatt engedd vissza a súlyt, ne essen vissza. Ez legalább annyit ér, mint a felfelé rész.</li>
       <li><b>Miért 3 sorozat?</b> Már 1,5 hónapja edzel 3 sorozattal, ezt nem érdemes csökkenteni. A kutatás szerint kb. heti 4 kemény sorozat izomcsoportonként a minimum, és több sorozat több izmot hoz. A felső napokon 5–6 gyakorlat van: a mell heti kb. 12, a hát 9, a bicepsz 6 kemény sorozatot kap közvetlenül.</li>
       <li><b>Hét:</b> hétfő, kedd, csütörtök, péntek. Szerda és hétvége pihenő. Ha kimarad egy nap, a következő alkalommal azt csináld, ami jönne; nem kell bepótolni.</li>
@@ -259,26 +259,26 @@ body:not(.still) .sheet{animation:rise calc(var(--speed) * 1.4) ease}
     </ul>
     <p class="credit">Rajzok: Everkinetic, Wikimedia Commons (CC BY-SA 3.0).</p>
   </details>
-  <p class="status" id="status"><span class="dot"></span><span id="statusText">Napló betöltése…</span></p>
+  </div>
+  <p class="status" id="status">Napló betöltése…</p>
 </main>
 
-<div class="dock" id="dock" aria-label="Pihenő időzítő">
-  <i class="dockbar" id="dockBar"></i>
+<div class="dock" id="dock" aria-label="Pihenő időzítő" hidden>
   <div class="skipbar" id="skipBar" role="status" hidden><button class="go" id="skipGo" type="button"></button><button class="btn" id="skipOk" type="button">Később</button></div>
-  <div class="dock-in">
-    <div class="label">Pihenő</div>
+  <div class="dock-in" id="dockIn" hidden>
+    <i class="dockbar" id="dockBar"></i>
+    <div class="clock" id="clock" role="timer" aria-label="Pihenő">0:00</div>
     <button class="btn" id="tShort" type="button"></button>
     <button class="btn" id="tLong" type="button"></button>
-    <div class="clock" id="clock" aria-live="polite">0:00</div>
-    <button class="btn" id="tStop" type="button">Állj</button>
+    <button class="btn" id="tMore" type="button">+30 mp</button>
+    <button class="btn" id="tStop" type="button">Kihagyom</button>
   </div>
 </div>
 
 <div class="scrim" id="scrim" hidden></div>
-<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" tabindex="-1" hidden>
   <div class="sheet-in">
-    <div class="grab"></div>
-    <div class="sheet-top"><h2 id="sheetTitle">Testreszabás</h2><button class="btn" id="closeSettings" type="button" style="margin-left:auto">Kész</button></div>
+    <div class="sheet-top"><h2 id="sheetTitle">Beállítások</h2><button class="btn" id="closeSettings" type="button">Kész</button></div>
     <input class="search" id="search" type="search" placeholder="Beállítás keresése" aria-label="Beállítás keresése">
     <div id="settingsRows"></div>
   </div>
@@ -797,7 +797,7 @@ const DAYS=[
     ["Ülj fordítva, mellkas a támlán. A fogantyúk vállmagasságban legyenek, a karok előtted.",
      "Enyhén hajlított könyökkel húzd hátra a karjaidat oldalra, amíg vonalban vannak a válladdal. 2–3 mp alatt engedd vissza.",
      "Könnyű súly, ne a hátaddal rántsd. A váll hátulja dolgozzon, ne a lapockák összeszorítása."]),
-  X("inclinecurl","biceps","Ferdepados bicepsz (hosszú fej)","Incline dumbbell curl (long head)","3 × 8–12","s",
+  X("inclinecurl","biceps","Ferdepados bicepsz (hosszú fej)","Incline dumbbell curl (long head)","3 × 10–15","s",
     "Ferde pad kb. 45–60 fokra, két kézisúlyzó. A kar a tested mögött lóg, ez nyújtja a bicepsz hosszú fejét.",P("Incline-biceps-curl-1.gif","Incline-biceps-curl-2.gif"),
     A("Kalapács bicepsz","Dumbbell hammer curl","Két kézisúlyzó, tenyerek egymás felé.",P("Bicep-hammer-curl-1.png","Bicep-hammer-curl-2.png")),
     ["Dőlj hátra a ferde padon, a karok egyenesen lelógnak a tested mellett, kicsit mögötte.",
@@ -925,7 +925,7 @@ const EXTRA=[E("hscpress","chest","Hammer Strength mellnyomó","Hammer Strength 
   E("kickback","glutes","Farizom hátrarúgás","Glute kickback","3 × 12–15","s",P("One-legged-kickback-1.png","One-legged-kickback-2.png"),"Négykézláb vagy csigán, a lábad hátrafelé told."),
   E("rdl","hams","Román felhúzás rúddal","Barbell Romanian deadlift","3 × 8–12","l",P("Romanian-deadlift-1.png","Romanian-deadlift-2.png"),"Rúd a kezedben, egyenes háttal előredőlsz csípőből.")];
 EXTRA.push(
-  X("hammer","biceps","Kalapács bicepsz","Dumbbell hammer curl","3 × 8–12","s",
+  X("hammer","biceps","Kalapács bicepsz","Dumbbell hammer curl","3 × 10–15","s",
     "Nem kell gép: két kézisúlyzó, tenyerek egymás felé (mintha két kalapácsot fognál).",P("Bicep-hammer-curl-1.png","Bicep-hammer-curl-2.png"),
     A("Bicepsz hajlítás csigán","Standing cable curl","Alsó csiga, rövid rúd, tenyér felfelé.",P("Standing-biceps-curl-with-cable-1.png","Standing-biceps-curl-with-cable-2.png")),
     ["Állj egyenesen, súlyzók a combod mellett, tenyerek egymás felé, könyök a tested mellett.",
@@ -944,12 +944,26 @@ const CAT={};for(const d of DAYS)for(const x of d.ex)CAT[x.id]=CAT[x.id]||x;for(
 const PLAN_DEF={tue:["inclinemach","pulldown","cablerow","reardelt","hammer"],wed:["legpress","legcurl","legext","calfseat"],
   fri:["inclinedb","pullup","fly","lateral","preacher","pushdown"],sat:["goblet","dbrdl","calfseat","abcrunch"]};
 for(const d of DAYS)d.def=PLAN_DEF[d.id];
+// beginner starting weights, used only while an exercise has no log: log id -> [kg, how it is counted]. "_alt" = the swap.
+// From public beginner strength tables at 50-60% of one max rep, rounded to plates that exist; sources in the project notes.
+// null = no added weight. Hand = per dumbbell, bar = bar included, help = the machine helps (more kg = easier).
+const HAND="kézenként",BAR="rúddal együtt",ONE="egy súlyzóval",PLATES="tárcsa összesen",HELP="segítség";
+const START={chestpress:[25],chestpress_alt:[10,HAND],inclinemach:[20],inclinemach_alt:[10,HAND],inclinedb:[10,HAND],inclinedb_alt:[20],
+  hscpress:[20,PLATES],fly:[25],fly_alt:[5,HAND],
+  pulldown:[30],pulldown_alt:[35,HELP],pullup:[35,HELP],pullup_alt:[35],cablerow:[30],cablerow_alt:[30],
+  reardelt:[15],reardelt_alt:[2,HAND],lateral:[15],lateral_alt:[4,HAND],shpress:[20],shrug:[10,HAND],
+  inclinecurl:[6,HAND],inclinecurl_alt:[6,HAND],hammer:[6,HAND],hammer_alt:[10],preacher:[15],preacher_alt:[10],ropehammer:[10],
+  revcurl:[10,BAR],revcurl_alt:[6,HAND],pushdown:[15],pushdown_alt:[20],ohext:[10],ohext_alt:[8,ONE],
+  legpress:[60,PLATES],legpress_alt:[10,ONE],goblet:[10,ONE],goblet_alt:[60,PLATES],hacksquat:[20,PLATES],hacksquat_alt:[30,BAR],
+  legext:[30],legext_alt:[8,HAND],legcurl:[25],legcurl_alt:[20],dbrdl:[10,HAND],dbrdl_alt:[30,BAR],rdl:[30,BAR],
+  calfstand:[30],calfstand_alt:[30,PLATES],calfseat:[20,PLATES],calfseat_alt:[10,ONE],
+  hipabd:[25],hipabd_alt:[5],hipadd:[25],hipadd_alt:[5],bridge:null,kickback:null,abcrunch:[20],abcrunch_alt:[15]};
 function applyPlan(){if(S.planVer!==2){S.plan={};S.planVer=2} // 12-15: drop old edits once, start from the fixed plan
   for(const d of DAYS){const ids=S.plan&&Array.isArray(S.plan[d.id])?S.plan[d.id]:d.def;d.ex=ids.map(id=>CAT[id]).filter(Boolean)}}
 
 /* ---------- settings (one object, defaults in one place) ---------- */
 const DEFAULTS={theme:"auto",accent:"",bg:"",panel:"",text:"",radius:14,fontSize:15,density:"cozy",
-  headFont:"serif",animations:true,speed:1,timerShort:90,timerLong:120,timerPos:"bottom",
+  headFont:"serif",animations:true,speed:1,timerShort:90,timerLong:120,timerPos:"bottom",timerAlways:false,
   showRules:true,showLast:true,suggestNext:true,stepUpper:2.5,stepSmall:1,stepLegs:5,openOn:"today",vibrate:true,
   showEnglish:true,showWhat:true,showHow:true,showPics:true,figLook:"focus",picSize:180,showVideo:true,videoLang:"hu",swaps:{}};
 let S=Object.assign({},DEFAULTS,{swaps:{}});
@@ -967,11 +981,9 @@ function applySettings(){
   b.style.setProperty("--radius",S.radius+"px");b.style.setProperty("--fs",S.fontSize+"px");b.style.setProperty("--pich",S.picSize+"px");
   b.style.setProperty("--pad",{compact:"12px",cozy:"16px",roomy:"20px"}[S.density]||"16px");
   b.style.setProperty("--speed",(0.18/S.speed).toFixed(3)+"s");
-  b.style.setProperty("--head",S.headFont==="sans"?"var(--body)":'"Barlow Condensed","Arial Narrow","Roboto Condensed",sans-serif');
+  b.style.setProperty("--head",{sans:"var(--body)",sport:'"Avenir Next Condensed","Arial Narrow",sans-serif'}[S.headFont]||'ui-serif,"New York","Sitka Heading","Sitka Text",Georgia,serif');
   $("#rules").hidden=!S.showRules;
-  const dock=$("#dock");if(S.timerPos==="top"){dock.style.top="0";dock.style.bottom="auto";dock.style.borderTop="0";dock.style.borderBottom="1px solid var(--border)";dock.style.paddingTop="calc(10px + env(safe-area-inset-top,0px))";$(".wrap").style.paddingBlock="90px 40px"}
-  else{dock.style.cssText="";$(".wrap").style.paddingBlock=""}
-  dock.hidden=S.timerPos==="hidden";
+  $("#dock").classList.toggle("top-pos",S.timerPos==="top");updateDock();
   $("#tShort").textContent=fmtSec(S.timerShort);$("#tLong").textContent=fmtSec(S.timerLong);
   renderDay();
 }
@@ -991,6 +1003,8 @@ function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className
 function svgIcon(d){const s=document.createElementNS("http://www.w3.org/2000/svg","svg");s.setAttribute("viewBox","0 0 24 24");s.setAttribute("class","i");s.setAttribute("aria-hidden","true");
   for(const p of d){const e=document.createElementNS("http://www.w3.org/2000/svg",p[0]);for(const k in p[1])e.setAttribute(k,p[1][k]);s.append(e)}return s}
 const ICON_PLAY=[["circle",{cx:12,cy:12,r:9}],["path",{d:"M10 8.5l5.5 3.5-5.5 3.5z"}]];
+const ICON_CHEV=[["path",{d:"M9 6l6 6-6 6"}]],ICON_DRAG=[["path",{d:"M5 9h14M5 15h14"}]];
+function chev(){const c=svgIcon(ICON_CHEV);c.classList.add("chev");return c}
 const ICON_CHECK=[["path",{d:"M5 12.5l4.5 4.5L19 7.5"}]];
 function range(x){const m=String(x.scheme).match(/(\d+)\s*×\s*(\d+)(?:–(\d+))?/);return m?{sets:+m[1],lo:+m[2],hi:+(m[3]||m[2])}:{sets:3,lo:8,hi:12}}
 function entries(id){return (log[id]&&log[id].entries)||[]}
@@ -1020,62 +1034,74 @@ function doneCount(x){const en=entryToday(curId(x));return en&&en.sets?slots(en,
 function dayDone(d){return d.ex.every(x=>doneCount(x)>=range(x).sets)}
 // what to aim for today, from last session: all sets at the top of the range -> add weight, else +1 rep per set
 function target(x,id){const r=range(x),last=lastBefore(id),sl=slots(last,r.sets),ls=sl.filter(Boolean),step=stepFor(x.t);
-  if(!ls.length)return {kg:"",reps:Array(r.sets).fill(r.lo),text:"Első alkalom: olyan súly, amivel "+r.lo+"–"+r.hi+" ismétlés megy, és az utolsó 1–2 már nehéz."};
+  if(!ls.length){const s=START[id],reps=Array(r.sets).fill(r.lo);
+    if(s===null)return {kg:"",reps,text:"Kezdd súly nélkül, szép lassan."};
+    if(s)return {kg:s[0],per:s[1],reps,text:"Kezdő súly: "+s[0]+" kg"+(s[1]?" "+s[1]:"")+". Csak kiindulópont, "+
+      (s[1]===HELP?"kérj több segítséget, ha romlik a forma.":"menj lejjebb, ha romlik a forma.")};
+    return {kg:"",reps,text:"Első alkalom: olyan súllyal kezdj, amivel "+r.lo+"–"+r.hi+" ismétlés megy."}}
   const kg=Math.max(...ls.map(s=>+s.kg||0));
   const hitAll=last.sets?ls.length>=r.sets&&ls.every(s=>(s.reps||0)>=r.hi):!!last.hit;
-  if(hitAll&&step&&kg)return {kg:r1(kg+step),reps:Array(r.sets).fill(r.lo),up:true,text:"Múltkor minden sorozatban megvolt a "+r.hi+". Ma emelj: "+r1(kg+step)+" kg, cél legalább "+r.lo+"."};
+  if(hitAll&&step&&kg)return {kg:r1(kg+step),reps:Array(r.sets).fill(r.lo),up:true,text:"Ma emelj "+r1(kg+step)+" kg-ra."};
   const reps=Array.from({length:r.sets},(_,k)=>{const s=sl[k];return s&&s.reps?Math.min(r.hi,s.reps+1):r.lo});
-  return {kg:kg||"",reps,text:"Ma: "+(kg?kg+" kg":"ugyanaz a súly")+", próbálj 1-gyel többet: "+reps.join(" / ")+" ismétlés."}}
+  return {kg:kg||"",reps,text:"Ma +1 ismétlés."}}
+// "35 kg × 11, 10, 9"; mixed weights: "35×11, 40×9"
+function setsText(en,n){if(!en)return "";if(!en.sets)return (en.kg||0)+" kg";const a=slots(en,n).filter(Boolean);if(!a.length)return "";
+  return a.every(s=>s.kg===a[0].kg)?(a[0].kg||0)+" kg × "+a.map(s=>s.reps||"?").join(", "):a.map(s=>(s.kg||0)+"×"+(s.reps||"?")).join(", ")}
 const ICON_SWAP=[["path",{d:"M7 7h11l-3-3M17 17H6l3 3"}]];
 function videoUrl(hu,en){const q=S.videoLang==="en"?en+" proper form":hu+" helyes technika";return "https://www.youtube.com/results?search_query="+encodeURIComponent(q)}
 
+// which exercise is open: undefined = the first unfinished one, null = none (he closed it)
+let openEx,openBefore=null;const techOpen=new Set();
+function showCard(id){const c=document.getElementById("ex-"+id);if(!c||!c.scrollIntoView)return;const b=c.getBoundingClientRect();
+  if(b.top<70||b.bottom>innerHeight-20)c.scrollIntoView({behavior:S.animations?"smooth":"auto",block:"start"})}
 function renderTabs(){applyPlan();
   const t=$("#tabs");t.textContent="";
   for(const d of DAYS){
     const fin=dayDone(d),b=el("button",fin?"fin":null);b.type="button";b.setAttribute("role","tab");b.setAttribute("aria-selected",String(d.id===current));
-    b.append(el("span",null,(fin?"✓ ":"")+d.hu),el("b",null,d.title));
-    b.onclick=()=>{current=d.id;try{localStorage.setItem("gymlog-day",current)}catch(e){};renderTabs();renderDay()};t.append(b);
+    b.append(d.hu,el("span","vh",", "+d.title+(fin?", kész":"")));
+    b.onclick=()=>{current=d.id;openEx=undefined;try{localStorage.setItem("gymlog-day",current)}catch(e){};renderTabs();renderDay()};t.append(b);
   }
 }
 function renderDay(){applyPlan();
   if(editing)return renderEdit();
   const day=DAYS.find(d=>d.id===current)||DAYS[0];current=day.id;
   const total=day.ex.reduce((a,x)=>a+range(x).sets,0),done=day.ex.reduce((a,x)=>a+Math.min(doneCount(x),range(x).sets),0);
-  $("#dayTitle").textContent=day.title;$("#dayNote").textContent=day.hu+" · "+day.note;
-  const meta=$("#dayMeta");meta.textContent="";
+  $("#dayTitle").textContent=day.title;$("#dayNote").textContent=day.note.split(" · ").map((t,i)=>i?t.toLowerCase():t).join(", ");
   // about 2.5 min per set with rest, plus warm-up
-  [day.ex.length+" gyakorlat",total+" sorozat","kb. "+(Math.round((total*2.5+8)/5)*5)+" perc"].forEach(t=>meta.append(el("span",null,t)));
-  $("#progText").textContent=done+"/"+total;$("#progFill").style.width=(total?done/total*100:0)+"%";
-  const list=$("#list");list.textContent="";
-  const wk=weekSummary();if(wk)list.append(wk);
-  let currentMarked=false;
+  const left=total-done;$("#progText").textContent=done+"/"+total+" sorozat";
+  $("#dayTime").textContent=left?"kb. "+Math.max(5,Math.round((left*2.5+(done?0:8))/5)*5)+" perc":"Kész mára";
+  $("#progFill").style.width=(total?done/total*100:0)+"%";
+  const list=$("#list");list.textContent="";$("#more").hidden=false;
+  const wk=$("#weekBox"),wkOpen=!!wk.querySelector("details[open]"),w=weekSummary();wk.textContent="";if(w){w.open=wkOpen;wk.append(w)}
   // skipped = not finished, but a later exercise is (machine was busy); "Később" hides it for today
   const full=day.ex.map(x=>doneCount(x)>=range(x).sets),lastFull=full.lastIndexOf(true),ok=skipOk();
   const skipped=day.ex.filter((x,n)=>n<lastFull&&!full[n]&&!ok.includes(curId(x)));
   renderSkip(skipped);
+  const firstLeft=day.ex.find((x,n)=>!full[n]),openId=openEx===undefined?(firstLeft?firstLeft.id:null):openEx;
+  const openKey=day.id+"/"+openId,fresh=openKey!==openBefore;openBefore=openKey;
   day.ex.forEach((x,n)=>{
     const swapped=!!(S.swaps[x.id]&&x.alt);const cur=swapped?x.alt:x;const id=curId(x);
     const r=range(x),last=lastBefore(id),tg=target(x,id),now=entryToday(id),nowSets=now&&now.sets?slots(now,r.sets):Array(r.sets).fill(null);
     const isDone=nowSets.filter(Boolean).length>=r.sets;
     const card=el("article","ex");card.id="ex-"+x.id;
     if(skipped.includes(x))card.classList.add("skipped");
-    if(isDone)card.classList.add("done");else if(!currentMarked){card.classList.add("current");currentMarked=true}
-    const hd=el("div","exhead");
-    const ti=el("div","title");ti.append(el("h3",null,cur.hu));
-    const sub=el("div","sub");const mg=M[x.m];if(mg)sub.append(el("span","chip",mg[0]));if(S.showEnglish)sub.append(el("span","en",cur.en));ti.append(sub);
-    const sc=el("div","scheme",x.scheme);sc.append(el("small",null,"sorozat × ism."));
-    hd.append(el("div","num",String(n+1)),ti,sc);card.append(hd);
-    const info=el("div","info");
-    if(S.showLast){const d=el("div");d.append(el("small",null,last?"Múltkor · "+fmtDate(last.date):"Múltkor"),
-        el("b",null,last?(last.sets?slots(last,r.sets).filter(Boolean).map(s=>(s.kg||0)+"×"+(s.reps||"?")).join(" · "):(last.kg||0)+" kg"):"Még nincs bejegyzés"));info.append(d)}
-    if(S.suggestNext){const d=el("div","target"+(tg.up?" up":""));d.append(el("small",null,tg.up?"Ma · emelj":"Ma"),el("b",null,tg.text));info.append(d)}
-    if(info.children.length===1)info.classList.add("solo");
-    if(info.children.length)card.append(info);
-    const tr=trendFor(id);if(tr)card.append(tr);
+    const isOpen=x.id===openId,some=nowSets.filter(Boolean).length;
+    if(isDone)card.classList.add("done");if(isOpen)card.classList.add("open");if(isOpen&&fresh)card.classList.add("fresh");
+    const hd=el("div","exhead"),ring=el("span","ring"),ti=el("div","title"),h2=el("h2"),hb=el("button",null,cur.hu),plan=x.scheme+" ismétlés";
+    ring.style.setProperty("--p",Math.round(some/r.sets*100)+"%");if(isDone)ring.append(svgIcon(ICON_CHECK));
+    hb.type="button";hb.setAttribute("aria-expanded",String(isOpen));h2.append(hb);
+    ti.append(h2,el("p",null,isOpen?plan:isDone?setsText(now,r.sets):skipped.includes(x)?"Kihagytad, "+some+"/"+r.sets+" sorozat":
+      some?some+"/"+r.sets+" sorozat kész":(tg.kg?tg.kg+" kg"+(tg.per?" "+tg.per:"")+", ":"")+plan));
+    hd.append(ring,ti,chev());card.append(hd);
+    hb.onclick=()=>{openEx=isOpen?null:x.id;renderDay();if(!isOpen)showCard(x.id);const b=document.querySelector("#ex-"+x.id+" h2 button");if(b)b.focus({preventScroll:true})};
+    const aim=el("p","aim");
+    if(S.showLast&&last)aim.append("Múltkor "+setsText(last,r.sets)+". ");
+    if(S.suggestNext)aim.append(last?el("b",tg.up?"up":null,tg.text):tg.text);
+    if(aim.childNodes.length)card.append(aim);
     // set grid: kg, reps, tick. Ticking saves the set (and starts the rest timer).
-    const sets=el("div","sets");const sh=el("div","sethead");["Sor.","kg","Ismétlés",""].forEach(t=>sh.append(el("span",null,t)));sets.append(sh);
+    const sets=el("div","sets"),next=nowSets.findIndex(s=>!s);let mainGo=null;
     for(let k=0;k<r.sets;k++){
-      const s=nowSets[k],sr=el("div","setrow"+(s?" done":""));
+      const s=nowSets[k],sr=el("div","setrow"+(s?" done":k===next?" next":""));
       const dk=id+":"+k,dr=drafts[dk]||{};
       const kg=el("input");kg.type="number";kg.inputMode="decimal";kg.step="0.5";kg.min="0";kg.id="kg-"+dk;kg.setAttribute("aria-label",(k+1)+". sorozat súly kg");
       const prevKg=k>0&&nowSets[k-1]?nowSets[k-1].kg:"";kg.value=s?s.kg:(dr.kg!=null?dr.kg:(prevKg||tg.kg));kg.placeholder="–";
@@ -1085,7 +1111,7 @@ function renderDay(){applyPlan();
       rp.oninput=()=>{(drafts[dk]=drafts[dk]||{}).reps=rp.value};
       const f1=el("label","field");f1.append(kg,el("em",null,"kg"));
       const f2=el("label","field");f2.append(rp,el("em",null,"ism."));
-      const t=el("button","tick");t.type="button";t.setAttribute("aria-pressed",String(!!s));t.setAttribute("aria-label",(k+1)+". sorozat kész");t.append(svgIcon(ICON_CHECK));
+      const t=el("button","tick");t.type="button";t.setAttribute("aria-pressed",String(!!s));t.setAttribute("aria-label",(k+1)+". sorozat kész");{const i=el("i",null,s?null:String(k+1));if(s)i.append(svgIcon(ICON_CHECK));t.append(i)}
       t.onclick=()=>{
         const base=entryToday(id),sl=base&&base.sets?slots(base,r.sets):Array(r.sets).fill(null);
         if(sl[k])sl[k]=null;
@@ -1095,12 +1121,16 @@ function renderDay(){applyPlan();
         const got=sl.map((v,i)=>v&&{i,kg:v.kg,reps:v.reps}).filter(Boolean);
         const entry={date:today(),sets:got,kg:got.length?Math.max(...got.map(v=>v.kg)):0,hit:got.length>=r.sets&&got.every(v=>v.reps>=r.hi)};
         const prev=log[id],body={entries:entries(id).filter(e=>e.date!==entry.date).concat(entry).slice(-60)};
-        log[id]=body;pending[id]=(pending[id]||0)+1;renderTabs();renderDay();
+        log[id]=body;pending[id]=(pending[id]||0)+1;
+        // exercise finished: close it and open the next unfinished one (later ones first, so a skipped one doesn't pull you back)
+        const fin=got.length>=r.sets,nx=fin&&(day.ex.slice(n+1).find(y=>doneCount(y)<range(y).sets)||day.ex.find(y=>doneCount(y)<range(y).sets));
+        openEx=fin?(nx?nx.id:null):x.id;renderTabs();renderDay();if(nx)showCard(nx.id);else if(fin&&$("#dayTitle").scrollIntoView)$("#dayTitle").scrollIntoView({block:"center"});
         queue[id]=(queue[id]||Promise.resolve()).then(()=>save(id,body))
           .catch(()=>{log[id]=prev;renderTabs();renderDay();toast("Nem sikerült menteni. Nézd meg a netet, és próbáld újra.")})
           .then(()=>{pending[id]--});
       };
-      sr.append(el("span","n",String(k+1)),f1,f2,t);sets.append(sr);
+      if(k===next)mainGo=t.onclick;
+      sr.append(t,f1,f2);sets.append(sr);
     }
     const pp=(swapped?cur.pics:x.pics)||[];
     if(S.showPics&&!swapped&&AN.EX[x.id]){const p=el("div","pic anim2");
@@ -1112,39 +1142,41 @@ function renderDay(){applyPlan();
       if(pp[1]){im.classList.add("f1");const im2=el("img","f2");im2.src=pp[1];im2.alt="";im2.onerror=()=>{im2.remove();im.classList.remove("f1")};st.append(im2)}
       p.append(st);card.append(p)}
     card.append(sets);
-    // machine pictures and how-to fold away; open by itself the first time
-    const tech=el("details","tech");if(!entries(id).length)tech.open=true;tech.append(el("summary",null,"Gép és technika"));
-    if(mg){const mu=el("div","muscle");mu.append(el("span","chip",mg[0]),el("span","en",mg[1]));tech.append(mu)}
-
-    if(S.showWhat){const w=el("div","what"+(swapped?" swapped":""));w.append(el("b",null,swapped?"Helyettesítő: ":"Hogy néz ki: "),cur.what);tech.append(w)}
-    if(S.showHow&&!swapped&&x.how){const h=el("div","how");
-      [["Beállítás",x.how[0]],["Mozdulat",x.how[1]],["Figyelj",x.how[2],"warn"]].forEach(([l,tx,c])=>{const d=el("div",c);d.append(el("b",null,l),el("span",null,tx));h.append(d)});
-      tech.append(h)}
+    if(mainGo){const b=el("button","main","Sorozat kész");b.type="button";b.onclick=mainGo;card.append(b)}
+    // everything else folds away: progress, how-to, video, swap
+    const tech=el("details","tech"),ts=el("summary",null,"Részletek"),tin=el("div","tech-in");ts.append(chev());tech.append(ts,tin);
+    tech.open=techOpen.has(id);tech.ontoggle=()=>{if(tech.isConnected)techOpen[tech.open?"add":"delete"](id)};
+    const tr=trendFor(id);if(tr)tin.append(tr);
+    if(S.showWhat)tin.append(el("p","what"+(swapped?" swapped":""),(swapped?"Helyettesítő. ":"")+cur.what));
+    if(S.showHow&&!swapped&&x.how){const h=el("dl","how");
+      [["Beállítás",x.how[0]],["Mozdulat",x.how[1]],["Figyelj",x.how[2],"warn"]].forEach(([l,tx,c])=>{const d=el("div",c);d.append(el("dt",null,l),el("dd",null,tx));h.append(d)});
+      tin.append(h)}
+    const mg=M[x.m];if(mg||S.showEnglish)tin.append(el("p","what",[mg&&"Izom: "+mg[0].toLowerCase(),S.showEnglish&&"angolul: "+cur.en].filter(Boolean).join(", ")));
     const tools=el("div","tools");
     if(S.showVideo){const a=el("a","link");a.href=videoUrl(cur.hu,cur.en);a.target="_blank";a.rel="noopener";a.append(svgIcon(ICON_PLAY),el("span",null,"Videó a technikáról"));tools.append(a)}
     const sw=el("button","link");sw.type="button";sw.setAttribute("aria-pressed",String(swapped));
     sw.append(svgIcon(ICON_SWAP),el("span",null,swapped?"Vissza: "+x.hu:"Foglalt / nincs ilyen gép"));
     sw.onclick=()=>{const s2=Object.assign({},S.swaps);if(swapped)delete s2[x.id];else s2[x.id]=1;setSetting("swaps",s2)};
-    if(x.alt)tools.append(sw);tech.append(tools);card.append(tech);
+    if(x.alt)tools.append(sw);if(tools.children.length)tin.append(tools);if(tin.children.length)card.append(tech);
     list.append(card);
   });
 }
 let skipMem=null;try{skipMem=JSON.parse(localStorage.getItem("gymlog-skipok")||"null")}catch(e){}
 function skipOk(){return skipMem&&skipMem.date===today()?skipMem.ids:[]}
-function renderSkip(list){const bar=$("#skipBar");bar.hidden=!list.length;if(!list.length)return;
+function renderSkip(list){const bar=$("#skipBar");bar.hidden=!list.length;updateDock();if(!list.length)return;
   const x=list[0],cur=S.swaps[x.id]&&x.alt?x.alt:x,go=$("#skipGo");go.textContent="";
   go.append(el("b",null,"Kihagytad: "),cur.hu+(list.length>1?" (+"+(list.length-1)+")":""));
-  go.onclick=()=>{const c=document.getElementById("ex-"+x.id);if(c){c.scrollIntoView({behavior:"smooth",block:"center"});const f=c.querySelector("input");if(f)f.focus({preventScroll:true})}};
+  go.onclick=()=>{openEx=x.id;renderDay();showCard(x.id)};
   $("#skipOk").onclick=()=>{skipMem={date:today(),ids:skipOk().concat(curId(x))};try{localStorage.setItem("gymlog-skipok",JSON.stringify(skipMem))}catch(e){}renderDay()}}
 let editing=false;
 function savePlan(d,ids){setSetting("plan",Object.assign({},S.plan,{[d.id]:ids}))}
 function renderEdit(){
-  const day=DAYS.find(d=>d.id===current)||DAYS[0];renderSkip([]);
+  const day=DAYS.find(d=>d.id===current)||DAYS[0];renderSkip([]);$("#more").hidden=true;$("#dayTitle").textContent=day.title;$("#dayNote").textContent="Húzd a sorokat a kívánt sorrendbe";
   const list=$("#list");list.textContent="";const box=el("div","erows");list.append(box);
   const ids=()=>[...box.children].map(r=>r.dataset.id);
   day.ex.forEach((x,n)=>{
     const row=el("div","erow");row.dataset.id=x.id;
-    const h=el("button","handle","≡");h.type="button";h.setAttribute("aria-label",x.hu+": húzd az átrendezéshez (vagy fel/le nyíl)");
+    const h=el("button","handle");h.type="button";h.append(svgIcon(ICON_DRAG));h.setAttribute("aria-label",x.hu+": húzd az átrendezéshez (vagy fel/le nyíl)");
     h.onpointerdown=e=>{e.preventDefault();h.setPointerCapture(e.pointerId);row.classList.add("drag");const y0=e.clientY;let base=row.offsetTop;
       h.onpointermove=ev=>{const others=[...box.children].filter(r=>r!==row);
         const nxt=others.find(r=>{const b=r.getBoundingClientRect();return ev.clientY<b.top+b.height/2})||null;
@@ -1154,19 +1186,19 @@ function renderEdit(){
         const now=ids();if(now.join()!==day.ex.map(x=>x.id).join())savePlan(day,now)}};
     h.onkeydown=e=>{const a=ids(),i=a.indexOf(x.id),j=e.key==="ArrowUp"?i-1:e.key==="ArrowDown"?i+1:-1;if(j<0||j>=a.length)return;
       e.preventDefault();[a[i],a[j]]=[a[j],a[i]];savePlan(day,a);const b=[...$("#list .erows").children][j];if(b)b.querySelector(".handle").focus()};
-    const nm=el("div","nm");nm.append(el("b",null,x.hu),el("small",null,(M[x.m]?M[x.m][0]+" · ":"")+x.scheme));
+    const nm=el("div","nm");nm.append(el("b",null,x.hu),el("small",null,(M[x.m]?M[x.m][0]+", ":"")+x.scheme));
     const rm=el("button","btn rm","Törlés");rm.type="button";rm.setAttribute("aria-label",x.hu+" törlése a napból");
     rm.onclick=()=>savePlan(day,ids().filter(i=>i!==x.id));
     row.append(h,nm,rm);box.append(row)});
   // add from the catalog
-  const add=el("div","eadd");add.append(el("h3",null,"Gyakorlat hozzáadása"));
+  const add=el("div","eadd");add.append(el("h2",null,"Gyakorlat hozzáadása"));
   const q=el("input");q.type="search";q.placeholder="Keresés (pl. váll, bicepsz, gép)";q.setAttribute("aria-label","Gyakorlat keresése");
   const res=el("div","erows");add.append(q,res);
   const fill=()=>{res.textContent="";const t=q.value.trim().toLowerCase(),have=new Set(day.ex.map(x=>x.id));
     Object.values(CAT).filter(x=>!have.has(x.id)).filter(x=>!t||(x.hu+" "+x.en+" "+(M[x.m]||[]).join(" ")).toLowerCase().includes(t))
       .sort((a,b)=>(a.m||"").localeCompare(b.m||"")).forEach(x=>{const r=el("div","erow"),nm=el("div","nm");
-        nm.append(el("b",null,x.hu),el("small",null,(M[x.m]?M[x.m][0]+" · ":"")+x.en));
-        const b=el("button","btn","+ Hozzáad");b.type="button";b.setAttribute("aria-label",x.hu+" hozzáadása");b.onclick=()=>savePlan(day,ids().concat(x.id));
+        nm.append(el("b",null,x.hu),el("small",null,(M[x.m]?M[x.m][0]+", ":"")+x.en));
+        const b=el("button","btn","Hozzáad");b.type="button";b.setAttribute("aria-label",x.hu+" hozzáadása");b.onclick=()=>savePlan(day,ids().concat(x.id));
         r.append(nm,b);res.append(r)})};
   q.oninput=fill;fill();
   const reset=el("button","btn","Eredeti terv visszaállítása");reset.type="button";
@@ -1195,10 +1227,11 @@ function weekSummary(){const n=new Date(),mon=new Date(n.getFullYear(),n.getMont
     if(now.length&&before.length){const a=Math.max(...now.map(e1)),b=e1(before[before.length-1]);const nm=(id.endsWith("_alt")&&x.alt?x.alt:x).hu;
       if(a>b+0.01)up.push(nm);else stall.push(nm)}}
   if(!days.size)return null;
-  const w=el("section","week");w.setAttribute("aria-label","Heti összesítő");
-  w.append(el("b",null,"Ez a hét"),el("div",null,days.size+" edzés · "+sets+" sorozat"));
-  if(up.length)w.append(el("div","up","Erősebb: "+up.join(", ")));
-  if(stall.length)w.append(el("div","stall","Nem nőtt: "+stall.join(", ")));
+  const w=el("details","week"),s=el("summary",null,"Ez a hét"),box=el("div","week-in");
+  s.append(el("span","val",days.size+" edzés, "+sets+" sorozat"),chev());w.append(s,box);
+  const line=(cls,t,names)=>{const p=el("p",cls);p.append(el("b",null,t),el("span",null,names.join(", ")));box.append(p)};
+  if(up.length)line("up","Erősebb",up);if(stall.length)line("stall","Nem nőtt",stall);
+  if(!up.length&&!stall.length)box.append(el("p",null,"A jövő héttől látod, miben lettél erősebb."));
   return w}
 // Clay-drawn figure animations: one loop for all cards (~30 fps); still when animations are off or reduced motion is on
 const VIS=new WeakSet(),IO=window.IntersectionObserver?new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?VIS.add(e.target):VIS.delete(e.target))):null;
@@ -1207,7 +1240,7 @@ function animTick(t){if(t-animLast>33){animLast=t;const still=!S.animations||RM.
   for(const e of ANIM){if(!e.isConnected){ANIM.delete(e);continue}if(!still&&(!IO||VIS.has(e)))e.innerHTML=AN.frame(e.dataset.id,AN.phase(t),e.dataset.view)}}
   requestAnimationFrame(animTick)}
 requestAnimationFrame(animTick);
-function setStatus(text,ok){$("#statusText").textContent=text;$("#status").classList.toggle("ok",!!ok)}
+function setStatus(text){$("#status").textContent=text}
 let toastT=null;function toast(t){const e=$("#toast");e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,2600)}
 
 /* storage: private per-person db rows, this device as fallback */
@@ -1234,7 +1267,7 @@ async function boot(){
       if(d.id==="_settings"){if(!gotSettings){gotSettings=true;try{Object.assign(S,JSON.parse(d.data().value));if(!S.swaps||typeof S.swaps!=="object")S.swaps={};applySettings();buildSettings()}catch(e){}}continue}
       next[d.id]=d.data()}
     for(const k in pending)if(pending[k]>0&&log[k])next[k]=log[k];
-    log=next;setStatus("Szinkronizálva · csak te látod",true);renderTabs();renderDay();
+    log=next;setStatus("Szinkronizálva, csak te látod",true);renderTabs();renderDay();
   },err=>{clearTimeout(timer);setStatus("Nem sikerült betölteni a naplót ("+(err&&err.code||"hiba")+"). Nyisd meg újra az oldalt.",false)});
 }
 
@@ -1251,7 +1284,7 @@ const ROWS=[
  ["fontSize","Betűméret","Az egész oldal","range",[12,18,1,"px"]],
  ["figLook","Ábrák","Fókusz: szürke test, csak a dolgozó izom piros. Teljes: természetes test","pills",[["focus","Fókusz"],["full","Teljes"]]],
  ["density","Sűrűség","Hely a gyakorlat sorokban","pills",[["compact","Szűk"],["cozy","Kényelmes"],["roomy","Tágas"]]],
- ["headFont","Számok és címek","A keskeny sport betű az alap","pills",[["serif","Sport"],["sans","Sima"]]],
+ ["headFont","Címek betűje","A nap neve és a beállítások címe","pills",[["serif","Talpas"],["sans","Sima"],["sport","Keskeny"]]],
  ["Mozgás"],
  ["animations","Animációk","Áttűnések és csúszások","switch"],
  ["speed","Animáció sebesség","Nagyobb = gyorsabb","range",[0.5,2,0.25,"×"]],
@@ -1268,6 +1301,7 @@ const ROWS=[
  ["timerShort","Rövid időzítő","Kis gyakorlatok (másodperc)","number",[15,600]],
  ["timerLong","Hosszú időzítő","Nagy gyakorlatok (másodperc)","number",[15,600]],
  ["timerPos","Időzítő helye","Hol legyen a sáv","pills",[["bottom","Lent"],["top","Fent"],["hidden","Rejtve"]]],
+ ["timerAlways","Időzítő mindig látszik","Kézi indításhoz. Alapból csak pihenő közben van ott","switch"],
  ["vibrate","Rezgés a végén","Ha a telefon tudja","switch"],
  ["Napló"],
  ["showLast","Múltkori sorozatok","Súly × ismétlés a legutóbbi edzésről","switch"],
@@ -1282,9 +1316,9 @@ const ROWS=[
  ["_data","Beállítások mentése","Másold ki vagy illessz be beállításokat","data"]
 ];
 function buildSettings(){
-  const box=$("#settingsRows");box.textContent="";
+  const box=$("#settingsRows"),was=[...box.querySelectorAll("details[open]")].map(d=>d.dataset.s);box.textContent="";let sec=box;
   for(const r of ROWS){
-    if(r.length===1){box.append(el("div","sec",r[0]));continue}
+    if(r.length===1){sec=el("details","sec");sec.dataset.s=r[0];sec.open=was.includes(r[0]);const s=el("summary",null,r[0]);s.append(chev());sec.append(s);box.append(sec);continue}
     const [k,label,hint,kind,opt]=r;const row=el("div","set");row.dataset.q=(label+" "+hint).toLowerCase();
     const l=el("div","lbl");l.append(el("div",null,label),el("small",null,hint));row.append(l);
     if(kind==="pills"){const p=el("div","pills");if(k==="theme")p.id="themePills";for(const [v,t] of opt){const b=el("button",null,t);b.type="button";b.dataset.v=v;b.setAttribute("aria-pressed",String(S[k]===v));
@@ -1316,26 +1350,37 @@ function buildSettings(){
         const ap=el("button","btn","Beillesztett alkalmazása");ap.type="button";ap.onclick=()=>{try{const v=JSON.parse(ta.value);for(const kk in DEFAULTS)if(kk in v)S[kk]=v[kk];if(!S.swaps||typeof S.swaps!=="object")S.swaps={};setSetting("theme",S.theme);buildSettings();toast("Beállítások alkalmazva")}catch(e){toast("Ez nem érvényes beállítás szöveg")}};
         const rs=el("button","btn","Vissza az alap stílusra");rs.type="button";rs.onclick=()=>{const sw=S.swaps;S=Object.assign({},DEFAULTS,{swaps:sw});setSetting("theme","auto");buildSettings();toast("Visszaállítva az alap stílusra")};
         bs.append(cp,ap,rs);wrapD.append(ta,bs);row.append(wrapD)}
-    box.append(row);
+    sec.append(row);
   }
   filterSettings();
 }
+let searching=false;
 function filterSettings(){const q=$("#search").value.trim().toLowerCase();
-  for(const r of $("#settingsRows").children){if(r.classList.contains("set"))r.hidden=!!q&&!r.dataset.q.includes(q);else r.hidden=!!q}}
+  for(const d of $("#settingsRows").children){let any=false;const inSec=d.dataset.s.toLowerCase().includes(q);
+    for(const r of d.querySelectorAll(".set")){r.hidden=!!q&&!inSec&&!r.dataset.q.includes(q);any=any||!r.hidden}
+    d.hidden=!any;if(q)d.open=true;else if(searching)d.open=false}
+  searching=!!q}
 $("#search").oninput=filterSettings;
-function openSheet(o){$("#sheet").hidden=!o;$("#scrim").hidden=!o;if(o)$("#search").focus();else $("#openSettings").focus()}
-$("#editBtn").onclick=()=>{editing=!editing;const b=$("#editBtn");b.textContent=editing?"Kész":"Szerkesztés";b.setAttribute("aria-pressed",String(editing));renderDay()};
+function openSheet(o){$("#sheet").hidden=!o;$("#scrim").hidden=!o;document.documentElement.style.overflow=o?"hidden":"";if(o)$("#sheet").focus();else $("#openSettings").focus()}
+function setEditing(v){editing=v;$("#editDone").hidden=!v;$("#progText").hidden=$("#dayTime").hidden=v;renderDay();if($("#dayTitle").scrollIntoView)$("#dayTitle").scrollIntoView({block:"center"})}
+$("#editBtn").onclick=()=>setEditing(!editing);$("#editDone").onclick=()=>setEditing(false);
 $("#openSettings").onclick=()=>openSheet(true);$("#closeSettings").onclick=()=>openSheet(false);$("#scrim").onclick=()=>openSheet(false);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#sheet").hidden)openSheet(false)});
 
 /* ---------- rest timer ---------- */
-let end=0,tick=null;
-let dur=1;function startTimer(sec){dur=Math.max(1,sec);end=Date.now()+sec*1000;clearInterval(tick);tick=setInterval(draw,250);draw()}
-function draw(){const left=Math.max(0,Math.ceil((end-Date.now())/1000));const c=$("#clock");
-  c.textContent=fmtSec(left);$("#dockBar").style.width=(end?left/dur*100:0)+"%";c.classList.toggle("go",left===0&&end>0);
-  if(left===0){clearInterval(tick);c.textContent="Mehet";if(S.vibrate&&navigator.vibrate)try{navigator.vibrate([200,100,200])}catch(e){}}}
+let end=0,tick=null,hideT=null,dur=1;
+// the bar is only there while resting (or always, if he wants to start it by hand); the skip reminder shares it
+function updateDock(){const run=end>0,hid=S.timerPos==="hidden";
+  $("#dockIn").hidden=hid||!(run||S.timerAlways);$("#dock").hidden=$("#dockIn").hidden&&$("#skipBar").hidden;
+  $("#tShort").hidden=$("#tLong").hidden=run;$("#tMore").hidden=$("#tStop").hidden=!run}
+function startTimer(sec){dur=Math.max(1,sec);end=Date.now()+dur*1000;clearTimeout(hideT);clearInterval(tick);tick=setInterval(draw,250);updateDock();draw()}
+function stopTimer(){clearInterval(tick);clearTimeout(hideT);end=0;$("#dockBar").style.width="0";$("#clock").textContent="0:00";$("#clock").classList.remove("go");updateDock()}
+function draw(){const left=Math.max(0,Math.ceil((end-Date.now())/1000)),c=$("#clock");
+  c.textContent=left?fmtSec(left):"Mehet";$("#dockBar").style.width=left/dur*100+"%";c.classList.toggle("go",!left);$("#tStop").textContent=left?"Kihagyom":"Rendben";
+  if(!left){clearInterval(tick);hideT=setTimeout(stopTimer,30000);if(S.vibrate&&navigator.vibrate)try{navigator.vibrate([200,100,200])}catch(e){}}}
 $("#tShort").onclick=()=>startTimer(+S.timerShort);$("#tLong").onclick=()=>startTimer(+S.timerLong);
-$("#tStop").onclick=()=>{clearInterval(tick);end=0;$("#dockBar").style.width="0";$("#clock").textContent="0:00";$("#clock").classList.remove("go")};
+$("#tMore").onclick=()=>startTimer(Math.ceil(Math.max(0,(end-Date.now())/1000))+30);
+$("#tStop").onclick=stopTimer;
 
 boot();
 </script>

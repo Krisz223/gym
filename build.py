@@ -3,12 +3,12 @@ import hashlib,os,re
 src=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'src','gym-log.html'),encoding='utf8').read()
 def rep(a,b):
     global src; assert src.count(a)==1,a[:60]; src=src.replace(a,b)
-rep('useLocal("Csak ezen az eszközön mentődik");return','useLocal("Mentve a telefonodon · csak te látod");return')
+rep('useLocal("Csak ezen az eszközön mentődik");return','useLocal("Mentve a telefonodon, csak te látod");return')
 head='''<!doctype html><html lang="hu"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Edzés">
-<meta name="theme-color" content="#141312"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#141312"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/apple-touch-icon.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}</style>
 </head><body>
 '''

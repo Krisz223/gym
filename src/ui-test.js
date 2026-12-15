@@ -24,10 +24,15 @@ const w=dom.window,$=s=>w.document.querySelector(s),$$=s=>[...w.document.querySe
   const e2=store.inclinedb.entries.at(-1);console.assert(e2.sets.map(s=>s.i).join()==="0,2","untick keeps slots "+JSON.stringify(e2.sets));
   console.assert(rows()[2].querySelector(".tick").getAttribute("aria-pressed")==="true"&&rows()[1].querySelector(".tick").getAttribute("aria-pressed")==="false","ui slots");
   console.assert(store.inclinedb.entries.length===1,"one entry per day");
+  // one exercise open at a time; its big button logs the next set; finishing one opens the next
+  console.assert($$("#list .ex.open").length===1&&$$("#list .ex.open .main").length===1,"one open card, one main button");
+  console.assert(ex().classList.contains("open")&&rows()[1].classList.contains("next")&&ex().querySelector(".main"),"main button = next open set");
+  console.assert(!$("#dock").hidden&&!$("#dockIn").hidden,"rest timer shows while resting");
   // skip reminder: ex 1 is unfinished (set 2 unticked), finishing ex 2 must flag it
   console.assert($("#skipBar").hidden,"no skip bar yet");
   const ex2=()=>$$("#list .ex")[1];for(let k=0;k<3;k++){ex2().querySelectorAll(".setrow")[k].querySelector(".tick").click();await sleep(250)}
-  console.assert(!$("#skipBar").hidden&&$("#skipGo").textContent.includes("Kihagytad"),"skip bar shown");
+  console.assert($$("#list .ex")[2].classList.contains("open"),"finished -> next one opens");
+  console.assert(!$("#dock").hidden&&!$("#skipBar").hidden&&$("#skipGo").textContent.includes("Kihagytad"),"skip bar shown");
   console.assert(ex().classList.contains("skipped"),"skipped card red");
   $("#skipOk").click();console.assert($("#skipBar").hidden&&!ex().classList.contains("skipped"),"later hides it");
   // plan editor: remove, add, keyboard reorder, reset (Felső B tab still open)
@@ -39,21 +44,28 @@ const w=dom.window,$=s=>w.document.querySelector(s),$$=s=>[...w.document.querySe
   $$("#list .eadd .erows .btn")[0].click();console.assert(rows0().at(-1)==="shrug","added "+rows0());
   const hs=$$("#list .erows")[0].querySelectorAll(".handle");hs[hs.length-1].dispatchEvent(new w.KeyboardEvent("keydown",{key:"ArrowUp",bubbles:true}));
   console.assert(rows0().at(-2)==="shrug","moved up "+rows0());
-  $("#editBtn").click();console.assert($$("#list .ex").length===6&&$$("#list .ex h3")[4].textContent.includes("Vállvonogatás"),"plan used in day view");
+  $("#editBtn").click();console.assert($$("#list .ex").length===6&&$$("#list .ex h2")[4].textContent.includes("Vállvonogatás"),"plan used in day view");
   $("#editBtn").click();[...$$("#list button")].find(b=>b.textContent.includes("Eredeti")).click();$("#editBtn").click();
-  console.assert($$("#list .ex")[0].querySelector("h3").textContent.includes("Ferdepados"),"reset");
+  console.assert($$("#list .ex")[0].querySelector("h2").textContent.includes("Ferdepados"),"reset");
   // Kedd: seated calf + forearm, photos visible on the card
   [...$$("#tabs button")].find(b=>b.textContent.includes("Alsó A")).click();
-  const names=$$("#list .ex h3").map(h=>h.textContent).join("|");
+  const names=$$("#list .ex h2").map(h=>h.textContent).join("|");
   console.assert(names.includes("Ülő vádli")&&!names.includes("Álló vádli")&&names.split("|").length===4,"kedd "+names);
   console.assert($$("#list .ex > .pic.anim2 .fig svg").length===8,"two views on every Kedd card");
   // progress: the Felső B incline DB press has today's entry only -> no trend yet, but the week box shows
   [...$$("#tabs button")].find(b=>b.textContent.includes("Felső B")).click();
-  console.assert($("#list .week")&&$("#list .week").textContent.includes("edzés"),"week summary");
+  console.assert($("#weekBox .week")&&$("#weekBox .week").textContent.includes("edzés"),"week summary");
   const f=new w.Function("return [e1({sets:[{kg:100,reps:0}]}),e1({sets:[{kg:60,reps:10}]}),e1({kg:50})]")();
   console.assert(f[0]===100&&Math.abs(f[1]-80)<1e-9&&f[2]===50,"e1 "+f);
   w.eval('log.pulldown={entries:[{date:"2026-11-30",sets:[{i:0,kg:40,reps:10}]},{date:"2026-12-07",sets:[{i:0,kg:45,reps:10}]}]}');
   const tr=w.eval('trendFor("pulldown")');console.assert(tr&&tr.textContent.includes("+6.7 kg")&&tr.querySelectorAll("circle").length===2,"trend "+(tr&&tr.textContent));
+  // starting weights: every exercise and swap has one (null = no added weight); a logged weight always wins
+  const miss=w.eval('Object.values(CAT).flatMap(x=>[x.id].concat(x.alt?[x.id+"_alt"]:[])).filter(id=>!(id in START)||(START[id]&&!(START[id][0]>0))).join()');
+  console.assert(miss==="","no starting weight: "+miss);
+  const t0=w.eval('delete log.hammer;target(CAT.hammer,"hammer")');console.assert(t0.kg===6&&t0.per==="kézenként"&&t0.text.includes("6 kg kézenként"),"start "+JSON.stringify(t0));
+  const t1=w.eval('log.hammer={entries:[{date:"2026-12-07",sets:[{i:0,kg:9,reps:10},{i:1,kg:9,reps:10},{i:2,kg:9,reps:10}]}]};target(CAT.hammer,"hammer")');
+  console.assert(t1.kg===9&&!t1.per&&!t1.text.includes("Kezdő"),"logged wins "+JSON.stringify(t1));
+  const t2=w.eval('delete log.hammer;target(CAT.bridge,"bridge")');console.assert(t2.kg===""&&t2.text.includes("súly nélkül"),"no weight "+JSON.stringify(t2));
   console.assert(w.eval("AN.look")==="focus","focus look by default");
   w.eval('setSetting("figLook","full")');console.assert(w.eval("AN.look")==="full","switch to full look");w.eval('setSetting("figLook","focus")');
   console.log("ui test done");process.exit(0)})();
