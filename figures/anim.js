@@ -71,8 +71,9 @@ function solve(p){const H=p.hip,t=p.t||0,b=p.b||0,Y0=8,Y1=34;
     let a=t,c=[0,0];const go=(l,an)=>{c=[c[0]+SN(rad(an))*l,c[1]-C(rad(an))*l]};
     if(y<=Y0||!b)go(y,a);else{go(Y0,a);const l=Math.min(y,Y1)-Y0,n=5;for(let i=0;i<n;i++)go(l/n,t+b*(l/(Y1-Y0))*((i+.5)/n));a=t+b*l/(Y1-Y0);if(y>Y1)go(y-Y1,a)}
     return[H[0]+c[0]+C(rad(a))*x,H[1]+c[1]+SN(rad(a))*x]};
-  const S=T(...(p.sp||[0,L.t])),lu=L.ua*(p.us||1),hd=rad(p.hd||0);let W=p.gr||add(add(S,dir(p.ua),lu),dir(p.fa),L.fa),E=p.gr?ik(S,W,lu,L.fa,-1):add(S,dir(p.ua),lu);
+  const S=T(...(p.sp||[0,L.t])),lu=L.ua*(p.us||1),hd=rad(p.hd||0),o=p.EW;let W=p.gr||add(add(S,dir(p.ua),lu),dir(p.fa),L.fa),E=p.gr?ik(S,W,lu,L.fa,-1):add(S,dir(p.ua),lu);
   if(p.gr)for(let i=0;i<9;i++){const u=unit(E,W);W=add(p.gr,[u[0]*C(hd)-u[1]*SN(hd),u[0]*SN(hd)+u[1]*C(hd)],-4.8);E=ik(S,W,lu,L.fa,-1)}
+  if(o){const at=([x,y,l])=>[S[0]+x-.2*l*(p.nr||1),S[1]+y+.14*l*(p.nr||1)];E=at(o[0]);W=at(o[1])} // forward, down, outward
   const A=p.foot||add(add(H,dir(p.th),L.th),dir(p.sh),L.sh),K=p.foot?ik(H,A,L.th,L.sh,1):add(H,dir(p.th),L.th);
   return{H,S,E,W,K,A,T,p,ht:t+b+(p.nk||0),U:frm(S,E,L.ua),F:frm(E,W,L.fa),Q:frm(H,K,L.th),G:frm(K,A,L.sh)}}
 const shift=(P,d)=>{const o={...P};for(const j of["H","S","E","W","K","A"])o[j]=add(P[j],d);for(const j of["T","U","F","Q","G"]){const f=P[j];o[j]=(a,b)=>add(f(a,b),d);o[j].u=f.u;o[j].n=f.n}return o};
@@ -135,9 +136,9 @@ function torso(P,m){const y=layer(P,m),h=head(P);
   const e=h.h(-2,-3.4);s+=pth(curve([e,mp(e,P.T(4.6,42.4),.5).map((v,i)=>v+(i?0:.8)),P.T(4.6,42.4)],1)+curve(pts(P,"T5,42 T1.6,43.2 T-1.6,42.6"),1),"none",LINE,.55);
   return s+h.top()}
 
-function arm(P,m,far){const y=layer(P,m,far),e=bend(P.U,P.F);
-  const up="U6,5.2 U10,4.8 U15,4.6 U21,3.8 U27,3.4 U29,0 U27,-3.5 U21,-4 U14,-5 U9,-5.4 U5,-5.8 U2,-5.9 U-3.4,-4.6 U-5.2,0 U-3.6,4.2 U2,5.7";far?y.skin(up):y.open(up,0,11);
-  y.skin("F-2.4,2 F3,4 F8,3.8 F15,2.7 F21,2.2 F24,1.9 F24,-1.9 F21,-2.1 F14,-2.9 F7,-3.8 F2,-3.6 F-3,-2");
+function arm(P,m,far){const y=layer(P,m,far),e=bend(P.U,P.F),ew=P.p.EW,qu=ew?len(P.S,P.E)/L.ua:1,qf=ew?len(P.E,P.W)/L.fa:1;if(Math.min(qu,qf)<.6)y.fade(Math.max(0,(Math.min(qu,qf)-.35)*4));
+  const up="U6,5.2 U10,4.8 U15,4.6 U21,3.8 U27,3.4 U29,0 U27,-3.5 U21,-4 U14,-5 U9,-5.4 U5,-5.8 U2,-5.9 U-3.4,-4.6 U-5.2,0 U-3.6,4.2 U2,5.7";if(qu<.35)y.skin(curve([P.U(-3,5),P.U(-3,-5),add(P.E,P.U.n,-4.4),add(P.E,P.U.u,4),add(P.E,P.U.n,4.4)]));else far?y.skin(up):y.open(up,0,11);
+  if(qf<.4)y.skin(curve([P.F(0,4.2),add(P.E,P.F.u,-4),P.F(0,-4.2),add(P.W,P.F.n,-3),add(P.W,P.F.u,3),add(P.W,P.F.n,3)]));else y.skin("F-2.4,2 F3,4 F8,3.8 F15,2.7 F21,2.2 F24,1.9 F24,-1.9 F21,-2.1 F14,-2.9 F7,-3.8 F2,-3.6 F-3,-2");
   y.mu("triceps","U4,-4.6|U11,-3.6 U17,-3.2|U10,-6 U17,-5.2|U24,-3.4",1.15-e*.2,1,1);
   y.mu("triceps","U6,-2.4|U12,0 U17,-.6|U12,-4.2 U17,-3.6|U22.5,-2.4",1,2);
   y.mu("triceps","U16,-1|U20,-.6|U20,-2.6|U25,-1.6",1,0);
@@ -149,8 +150,9 @@ function arm(P,m,far){const y=layer(P,m,far),e=bend(P.U,P.F);
   y.mu("forearm","F0,-2.2|F7,-1.6 F13,-1.2|F7,-3.8 F13,-3|F20.5,-1.4",1,1);
   y.mu("forearm","F0,0|F7,1.2 F13,1|F7,-1.8 F13,-1.4|F20.5,0",1,2);
   y.mu("forearm","U20.5,.9|F3,4.1 F9,3.6|F3,1 F9,1|F19,1.9",1,2,1);
-  const zs=z.out();
-  return y.out()+zs+hand(P,far)}
+  const zs=z.out();let cap="";
+  if(qu<.6&&!far){const v=Math.max(M.sd,M.rd,M.fd),c=curve([[-5.4,1],[-4,-4.6],[.6,-7],[5.4,-5],[7,0],[4.6,4.6],[0,5.6],[-4,4.8]].map(q=>add(P.S,q)));if(v)cap=red(`<g opacity="${R(Math.min(1,(.6-qu)*4)*100)/100}">`+pth(c,`url(#${G}${v>=1?"r":"p"})`,"#8e1d15",.5)+pth([-2,1,4].map(x=>curve([add(P.S,[x*.5,-6]),add(P.S,[x*1.3,-1]),add(P.S,[x*.7,4.6])],1)).join(""),"none","#a3231a",.4)+"</g>")} // shoulder seen end-on
+  return y.out()+zs+cap+hand(P,far)}
 // closed fist at wrist w; frame f = forearm frame, p.hd turns it
 function fist(w,f,far,hd){const a=rad(hd||0),u=add([f.u[0]*C(a),f.u[1]*C(a)],f.n,-SN(a)),n=add([f.n[0]*C(a),f.n[1]*C(a)],f.u,SN(a)),B={h:(x,y)=>add(add(w,u,x),n,y)};
   return pth(curve(pts(B,"h-1,2 h2,3.3 h5.5,3.9 h8.4,2.8 h9,-.4 h8,-3.2 h4.6,-3.7 h1.5,-2.7 h-1,-2")),far?"#bdb1a1":"#e3d8c9",INK,.75)
@@ -167,14 +169,16 @@ function solveF(p,back){const H=p.hip,f=back?1:-1,VZ=back?VZB:VZF,V=(x,y,z=0)=>[
   if(p.abd!=null){const a=rad(p.abd);E3=[S3[0]+SN(a)*L.ua,S3[1]+up-C(a)*L.ua,f*2];W3=[E3[0]-1.5,E3[1]+1,f*L.fa]}
   else{const a=rad(p.az),b=rad(p.az+(p.el||0));E3=[S3[0]+C(a)*L.ua,S3[1]-2,f*SN(a)*L.ua];W3=[E3[0]+C(b)*L.fa,E3[1]+1,f*SN(b)*L.fa]}
   const S=V(S3[0],S3[1]+up),E=V(...E3),W=V(...W3),kx=back?10.5:14,Kn=V(kx,-5,f*4),A=V(kx+1.5,-38,f*2),X=q=>[2*H[0]-q[0],q[1]];
-  const R0={q:len(S,E)/L.ua,qf:len(E,W)/L.fa,M:(x,y)=>V(x,y+(x>9?up*.8*Math.min(1,(x-9)/5):0)),U:frm(S,E,L.ua),F:frm(E,W,L.fa),G:frm(Kn,A,L.sh),S,E,W,K:Kn,A},m=g=>{const q=(a,b)=>X(g(a,b));if(g.u){q.u=[-g.u[0],g.u[1]];q.n=[-g.n[0],g.n[1]]}return q};
-  return{H,V,p,E3,W3,back,sides:[{q:R0.q,qf:R0.qf,M:m(R0.M),U:m(R0.U),F:m(R0.F),G:m(R0.G),S:X(S),E:X(E),W:X(W),K:X(Kn),A:X(A)},R0]}}
+  const R0={q:len(S,E)/L.ua,qf:len(E,W)/L.fa,M:(x,y)=>V(x,y+(x>9?up*.8*Math.min(1,(x-9)/5):0)),U:frm(S,E,L.ua),F:frm(E,W,L.fa),G:frm(Kn,A,L.sh),S,E,W,K:Kn,A};
+  return{H,V,p,E3,W3,back,sides:[mirror(H[0],R0),R0]}}
+// the other half of the body: joints and bone frames mirrored at x = c
+function mirror(c,r){const X=q=>[2*c-q[0],q[1]],o={...r};for(const j in r){const g=r[j];if(typeof g==="function"){const q=(a,b)=>X(g(a,b));if(g.u){q.u=[-g.u[0],g.u[1]];q.n=[-g.n[0],g.n[1]]}o[j]=q}else if(Array.isArray(g))o[j]=Array.isArray(g[0])?g.map(X):X(g)}return o}
 const BACK={torso:"M0,52 M4.4,50 M5.2,46.6 M9,44.4 M13,43 M15,38 M15,32 M13.6,23 M11,13.5 M12,6.5 M13.8,-1 M12.4,-6.5 M0,-8",
   front:"M0,52 M4.6,50 M5.2,46.4 M9,44.2 M13,43 M15.2,38 M14.9,32 M13.7,25 M11.2,14 M11.8,7 M13.6,0 M12.4,-6.5 M0,-8"};
 const half=(P,s)=>curve([...pts(P.sides[1],s),...pts(P.sides[0],s).reverse().slice(1,-1)]);
 function armF(P,b,m,back){const y=layer(b,m),up="U4,5.8 U9,5.4 U15,5 U21,4.2 U27,3.8 U29,0 U27,-3.8 U21,-4.6 U14,-5.9 U8,-6 U4,-5.6 U-3,-4 U-5,0 U-3,4.4";if(b.q<.6)y.fade(Math.max(0,(b.q-.35)*4));if(b.q<.35){y.skin(curve([b.U(0,5),b.U(0,-5),add(b.E,b.U.n,-4.2),add(b.E,b.U.u,4),add(b.E,b.U.n,4.2)]))}else y.open(up,0,11);
   if(b.qf<.4)y.skin(curve([b.F(0,4.4),add(b.E,b.F.u,-4),b.F(0,-4.4),add(b.W,b.F.n,-3),add(b.W,b.F.u,3),add(b.W,b.F.n,3)]));else y.skin("F-2.4,2.4 F3,4.9 F8,4.6 F15,3.1 F21,2.4 F24,2 F24,-2 F21,-2.3 F14,-3.4 F7,-4.6 F2,-4.3 F-3,-2");
-  const fm=(...q)=>{if(b.qf>=.4)y.mu(...q)};
+  const fm=(...q)=>{if(b.sv){const o=Math.min(1,(b.qf-.12)*4);if(o>0){y.fade(o);y.mu(...q);y.fade(1)}}else if(b.qf>=.4)y.mu(...q)};
   if(back){y.mu("triceps","U3,-2.6|U11,.6 U17,.9|U10,-6.2 U17,-5.5|U23,-1.4",1,2);y.mu("triceps","U6,2.6|U12,5.2 U17,4.6|U12,.8 U17,1|U22.5,1.4",1,2);y.mu("","U17,.2|U21,1.2|U21,-1.2|U26,0",1,0);
     fm("forearm","U20,3.6|F3,4.6 F9,4.2|F3,2 F9,2|F19,1.9",1,1,1);fm("forearm","F0,1|F7,2.2 F13,1.8|F7,-.6 F13,-.4|F21,.3",1,2);fm("forearm","F.5,-.8|F7,-.8 F13,-.6|F7,-4 F13,-3.1|F20.5,-1.4",1,1);
     y.line("U25,1.8 U27.4,1.4 U27.6,-1.2 U25.4,-2")}
@@ -184,7 +188,7 @@ function armF(P,b,m,back){const y=layer(b,m),up="U4,5.8 U9,5.4 U15,5 U21,4.2 U27
 function shank(P,b,m,back){const y=layer(b,m);y.skin("G-6,4 G-3,6 G2,5.8 G10,6.6 G18,5.2 G28,3.2 G37,2.9 G37,-2.9 G28,-3.1 G20,-4.8 G12,-6.8 G5,-5.8 G0,-5.8 G-5,-5.4 G-7,0");
   if(back){y.mu("calves","G1,2|G8,6 G14,5.6|G8,.3 G15,.3|G20,2.6",1,2);y.mu("calves","G1,-2|G8,-.1 G15,-.1|G9,-6.3 G16,-5.4|G21.5,-2.6",1,2);y.mu("calves","G17,0|G23,3.4|G23,-3.4|G31,0",1,2);y.line("G30,1.4 G36,1.2");y.line("G30,-1.4 G36,-1.2")}
   else{y.mu("calves","G3,-4|G9,-2.8 G15,-2.6|G9,-6.5 G15,-5.8|G22,-3.6",1,1);y.mu("","G2,4|G10,6.2 G18,4.6|G10,3.6 G18,2.8|G29,2.2",1,1);y.mu("","G4,1.4|G11,3.5 G20,2.6|G11,0 G20,0|G32,-.8",1,2);y.line("G4,-1 G16,-1.6 G30,-2")}
-  const sg=b===P.sides[0]?-1:1,a=b.A,X=(x,v)=>[a[0]+sg*x,a[1]+v];
+  const sg=b===P.sides[0]?-1:1,a=b.A,X=(x,v)=>[a[0]+sg*x,a[1]+(v>0?v*(b.sv||1):v)];
   return y.out()+(back?pth(curve([X(-3.8,-4),X(3.8,-4),X(4.6,2),X(5,6),X(-4.4,6),X(-4.4,2)]),"#6d7884",INK,.75)+pth(curve([X(5.2,4.6),X(5.2,7),X(-4.6,7),X(-4.6,4.6)]),"#f6f2ea",INK,.55)+pth(curve([X(0,-4),X(0,4)],1),"none","#434b54",.5)
     :pth(curve([X(-3.6,-4),X(3.6,-4),X(5.4,3),X(8,8.4),X(6,10.8),X(-2,10.8),X(-4.2,8),X(-4,2)]),"#6d7884",INK,.75)+pth(curve([X(8.4,8.6),X(7,11.6),X(-2.6,11.6),X(-4.4,8.6),X(1.6,10.2)]),"#f6f2ea",INK,.55)+pth([-1,1.4,3.8].map(v=>poly([X(-2,v),X(3+v*.3,v+.4)],1)).join(""),"none","#f6f2ea",.7))}
 function bodyF(P,m,back){const y=layer(P.sides[1],m),both=(k,s,g,n,o)=>P.sides.forEach(b=>{y.use(b);y.mu(k,s,g,n,o)}),c=P.H[0],V=P.V;
@@ -202,17 +206,17 @@ function bodyF(P,m,back){const y=layer(P.sides[1],m),both=(k,s,g,n,o)=>P.sides.f
     both("chest","U9,-.6|M12,41.4 M6,41.8 M1.6,40|M13,32 M8,28.6 M1.8,29.4|M.6,35",1,5);
     P.sides.forEach(b=>{y.use(b);y.line("M1.4,42.2 M6,43 M12,42.8");y.line("M1.6,42.4 M3,46 M5.2,51")})}
   // neck stays under the head
-  let s=y.out();const h=(x,v)=>[c+x,P.H[1]-58-v],B={h};
+  const tr=y.out(),h=(x,v)=>[c+x,(P.hy==null?P.H[1]-58:P.hy)-v],B={h};let s="";
   const face=curve(pts(B,"h0,9.5 h5.4,7.6 h7,2.6 h6.6,-2 h4.9,-6.8 h2,-9.2 h-2,-9.2 h-4.9,-6.8 h-6.6,-2 h-7,2.6 h-5.4,7.6"));
   s+=pth(curve(pts(B,"h6.6,1.8 h8.2,2.2 h7.9,-1.4 h6.6,-2.2"))+curve(pts(B,"h-6.6,1.8 h-8.2,2.2 h-7.9,-1.4 h-6.6,-2.2")),"#d9cdbd",INK,.5)+pth(face,INK,INK,1.2)+pth(face,"#dfd4c5");
-  return s+(back?pth(curve(pts(B,"h0,10.1 h5.8,8.2 h7.5,2.8 h6.6,-2.6 h5,-5.4! h2.4,-6.2 h-2.4,-6.2 h-5,-5.4! h-6.6,-2.6 h-7.5,2.8 h-5.8,8.2")),"#4b3a2c",INK,.45)+pth(curve(pts(B,"h1,8.6 h3.8,5.6 h4.6,1"),1)+curve(pts(B,"h-1.6,8 h-4,4.4 h-4.4,0"),1),"none","#6b5542",.5)
+  s+=(back?pth(curve(pts(B,"h0,10.1 h5.8,8.2 h7.5,2.8 h6.6,-2.6 h5,-5.4! h2.4,-6.2 h-2.4,-6.2 h-5,-5.4! h-6.6,-2.6 h-7.5,2.8 h-5.8,8.2")),"#4b3a2c",INK,.45)+pth(curve(pts(B,"h1,8.6 h3.8,5.6 h4.6,1"),1)+curve(pts(B,"h-1.6,8 h-4,4.4 h-4.4,0"),1),"none","#6b5542",.5)
     :pth(curve(pts(B,"h0,10.1 h5.8,8.2 h7.5,2.8 h6.9,1! h6,4.8! h3,6 h-3,6.2 h-6,4.8! h-6.9,1! h-7.5,2.8 h-5.8,8.2")),"#4b3a2c",INK,.45)
     +[-1,1].map(q=>pth(curve([h(q*1.5,.8),h(q*3,1.7),h(q*4.6,.9),h(q*3,.1)]),"#fff",INK,.3)+circ(h(q*3,.9),.65,INK,INK,0)+pth(curve([h(q*1.3,2.8),h(q*3.2,3.6),h(q*5.2,2.6)],1),"none","#4b3a2c",.85)).join("")
-    +pth(curve(pts(B,"h-.9,1.4 h-1,-1.6 h-1.6,-2.8 h0,-3.5 h1.6,-2.8"),1),"none","#8f8271",.5)+pth(curve(pts(B,"h-2.4,-5.4 h0,-5.1 h2.4,-5.4"),1),"none",INK,.55))}
+    +pth(curve(pts(B,"h-.9,1.4 h-1,-1.6 h-1.6,-2.8 h0,-3.5 h1.6,-2.8"),1),"none","#8f8271",.5)+pth(curve(pts(B,"h-2.4,-5.4 h0,-5.1 h2.4,-5.4"),1),"none",INK,.55));return P.hf?s+tr:tr+s}
 function deltsF(P,m){const y=layer(P.sides[1],m),D=m.delts||0,both=(k,s,g,n)=>P.sides.forEach(b=>{y.use(b);y.mu(k,s,g,n)});y.keys({fd:m.fdelt||D,sd:m.sdelt||D});
     both("fd","M8.6,42.4|M12.6,43.4 U4,2.6|M11.6,38.6 U5,-2.6|U13,.4",1,3);both("sd","M12.6,43.4|U-2,5.2 U5,5.5|U-1,2.6 U5,2.2|U13.4,2",1,2);return y.out()}
-function shortsF(P,back){const d=half(P,"M0,8.4 M6,8.2 M11.8,8.2! M12.6,5 M14.4,-1 M13,-7.4 M0,-8.6");let s=pth(d,INK,INK,1.4)+pth(d,"#454d56");
-  if(back)s+=P.sides.map(b=>pth(curve(pts(b,"M1,4! M7,5 M12.4,0 M11,-6.6 M4,-7.4 M.6,-3")),"#525b65","#343a41",.45)).join("");
+function shortsF(P,back,m={}){const d=half(P,"M0,8.4 M6,8.2 M11.8,8.2! M12.6,5 M14.4,-1 M13,-7.4 M0,-8.6");let s=pth(d,INK,INK,1.4)+pth(d,"#454d56");
+  if(back){const g=P.sides.map(b=>curve(pts(b,"M1,4! M7,5 M12.4,0 M11,-6.6 M4,-7.4 M.6,-3")));s+=m.glutes?red(g.map(d=>pth(d,`url(#${G}r)`,"#8e1d15",.4)).join("")+pth(P.sides.map(b=>[3,6.5].map(x=>curve(pts(b,`M${x-1.6},3.6 M${x+1},0 M${x+3.4},-5`),1)).join("")).join(""),"none","#a3231a",.4)):g.map(d=>pth(d,"#525b65","#343a41",.45)).join("")}
   return s+pth(curve([...pts(P.sides[0],"M11.8,6.2 M5,6.2"),...pts(P.sides[1],"M5,6.2 M11.8,6.2")],1),"none","#2c3137",.5)}
 // thighs coming toward the viewer, seen over the knee
 function thighF(P,b,m){const y=layer(b,m),D=(x,v)=>add(b.K,[b===P.sides[0]?-x:x,-v]);b.k=D;
@@ -341,18 +345,124 @@ const EX={
     md:P=>lever2(P,[0,0])+bar(P.gr,-.6,1.4),fr:P=>wheel([73,92],5)}
 };
 
+// ---------- second view: the side pose turned toward the viewer (or away from the viewer) ----------
+// o: c = middle line, vz = how far the camera looks down, x0 = side x that keeps its height,
+// ex / wx / kx / ax = how far elbow, wrist, knee and ankle sit from the middle ([start, end] when that changes)
+function turn(P,o,k){const f=o.back?-1:1,c=o.c||100,at=a=>a.length?mix(a[0],a[1],k):a,V=(X,q)=>[c+X,q[1]+f*o.vz*(q[0]-o.x0)],
+  H=V(0,P.H),dy=H[1]-9-V(0,P.T(0,9))[1],sh=V(0,P.S)[1]-V(0,P.T(0,L.t))[1],cl=v=>Math.max(0,Math.min(1,v)),
+  M=(x,y)=>y<=9?[c+x,H[1]-y]:add(V(x,P.T(0,y)),[0,dy+sh*cl((x-9)/5)*cl((y-20)/15)]), // the pelvis always faces the viewer
+  S=M(14.2,40.6),E=V(at(o.ex),P.E),W=V(at(o.wx),P.W),K=V(at(o.kx),P.K),A=V(at(o.ax),P.A),Hp=[c+7.2,H[1]+1],
+  up=g=>{if(g.u[1]>=0)return g;const q=(a,b)=>g(a,-b);q.u=g.u;q.n=[-g.n[0],-g.n[1]];return q}, // keep "outside" outside when a bone points up
+  ft=rad(P.p.ft||0),X=(a,b)=>[P.A[0]+C(ft)*a-SN(ft)*b,P.A[1]+SN(ft)*a+C(ft)*b],fv=(w,a,b)=>V(at(o.ax)+w,X(a,b)),so=-SN(ft)*f,
+  r={q:len(S,E)/L.ua,qf:len(E,W)/L.fa,qt:len(Hp,K)/L.th,M,U:frm(S,E,L.ua),F:frm(E,W,L.fa),Q:up(frm(Hp,K,L.th)),G:up(frm(K,A,L.sh)),S,E,W,K,A,
+    sv:o.back?1:cl((fv(0,16,5)[1]-A[1])/10.8*.9+.1)*.75+.25,k:(x,y)=>[K[0]+x,K[1]-y],under:P.K[1]<P.H[1]-6};
+  r.sole=so>.1?["h1","h2","b1","t1","t2","t3","b2"].map((_,i)=>fv(...[[-3.6,-5,6],[3.8,-5,6],[6.6,9,6],[6,14,5],[2,17,4],[-2.4,14,5],[-4.6,8,6]][i])):0;
+  const hd=head(P).h(0,0);return{H,V,M,back:o.back,hy:V(0,hd)[1]+dy,hf:o.back&&P.ht>35,near:f*(P.A[0]-P.K[0])>6,P,sides:[mirror(c,r),r]}}
+// whole thigh from the front or from behind, with the leg of the shorts
+function thighT(P,b,m){const bk=P.back,y=layer(b,m),e=mix(5.6,7,Math.max(0,1-b.qt));
+  y.skin("Q-4,8 Q5,9.6 Q15,9.2 Q26,7.2 Q34,5.8 Q37,0 Q34,-5.6 Q26,-6.6 Q15,-8 Q5,-7.8 Q-4,-6");y.skin(curve([[-e,0],[-e*.7,e*.8],[0,e],[e*.7,e*.8],[e,0],[e*.8,-e*.8],[0,-e],[-e*.8,-e*.8]].map(v=>b.k(...v))));
+  if(bk||b.under){y.mu(bk?"":"glutes","Q-2,7|Q7,9.2 Q14,8|Q4,0 Q10,-1|Q17,3",1,2);y.mu("","Q1,-5|Q9,-3.4 Q16,-3.6|Q9,-7.6 Q16,-7.4|Q26,-5.6",1,1);
+    y.mu("hams","Q6,1.6|Q14,7.8 Q24,6.8|Q14,1.4 Q24,1.8|Q35.5,5",1,3);y.mu("hams","Q6,.6|Q14,.8 Q24,.6|Q14,-6.2 Q24,-5.8|Q36,-4.4",1,3);if(b.under)y.mu("quads","Q8,8.6|Q16,9.6 Q25,8.4|Q16,6.8 Q25,6|Q33,5.6",1,1)}
+  else{y.mu("","Q1,-2|Q9,-1 Q14,-1.6|Q9,-7.6 Q15,-7|Q24,-5",1,2);if(m.hams&&foc&&!m.quads)y.mu("hams","Q6,0|Q14,7.6 Q25,6|Q14,-6.6 Q25,-5.4|Q34,0",1,5);
+    y.mu("quads","Q5,6.2|Q14,9.2 Q23,8.2|Q14,3.8 Q23,3.6|Q32,4.4",1,3);y.mu("quads","Q15,-3|Q23,-.2 Q29,.2|Q22,-6.6 Q30,-6.6|Q35,-2.6",1,2);y.mu("quads","Q3,2.4|Q12,5.2 Q22,4.4|Q12,-1.6 Q22,-.6|Q31.5,1.4",1,3)}
+  let s=y.out();if(!bk&&!b.under)s+=pth(curve(pts(b,"k-3,0 k-2.2,2.8 k0,3.6 k2.2,2.8 k3,0 k0,-3.6")),"#ece4d8",LINE,.45);
+  return s+pth(curve(pts(b,"Q-6,9 Q4,11 Q13,10.4! Q14.6,0 Q13,-9! Q4,-8.8 Q-6,-5")),"#454d56",INK,.75)}
+const sole=(P,b)=>b.sole?pth(curve(b.sole),"#6d7884",INK,.75)+pth(curve(b.sole.map(q=>mp(q,mp(b.sole[0],b.sole[4],.5),.26))),"#cfc9c0","#434b54",.4):"";
+const legT=(P,m)=>P.sides.map(b=>{const g=shank(P,b,m,P.back),t=thighT(P,b,m);return(P.near?t+g:g+t)+sole(P,b)}).join("");
+// machine parts seen from the front; P.V(X, [side x, side y]) puts a point of the side drawing at X from the middle
+const roll=(P,X,q,w=8)=>{const a=P.V(-X,q),b=P.V(X,q);return seg(a,b,w+1.4,INK)+seg(a,b,w,DK)+seg(add(a,[0,-w*.22]),add(b,[0,-w*.22]),w*.2,"#69727c")};
+const rest=(P,h=56,w=11)=>pad(P.M(-w,2),P.M(-w,h),-2*w,[0,-2]);
+const seat=(P,q,y=149)=>{const a=P.V(0,q);return tube([a[0],a[1]+3],[a[0],y],5)+pad(add(a,[-14,0]),add(a,[14,0]),-6,[0,-2])};
+const rail=(P,X,q,w,c)=>tube(P.V(-X,q),P.V(X,q),w,c);
+const both=f=>f(-1)+f(1);
+const edge=(p,r=12.5,w=2.4)=>pth(poly([[p[0]-w,p[1]-r],[p[0]+w,p[1]-r],[p[0]+w,p[1]+r],[p[0]-w,p[1]+r]]),"#3f464d",INK,.8)+seg([p[0],p[1]-r+1.5],[p[0],p[1]+r-1.5],.6,"#6c7680");
+// dumbbell whose axis points at the viewer: two end faces, n = side direction of the axis
+const bellT=(P,X,g,n,front)=>{const a=P.V(X,add(g,n,-9)),b=P.V(X,add(g,n,9));return front?hexa(b,6.4):hexa(a,5.8)+seg(a,b,3,INK)+seg(a,b,1.8,"#c9ced3")};
+const ALT={
+  legpress:{full:1,vz:.3,x0:96,ex:22,wx:[25,25],kx:[15,12],ax:11,
+    bk:(P,p)=>shadow(100,60)+rest(P,56,12)+tube([84,150],[116,150],4)+both(q=>tube(P.V(q*31,r45(-14,17)),P.V(q*31,r45(100,17)),4,"#9aa1a9"))+rail(P,31,r45(-6,17),3.4)+pad(P.V(-13,[68,127]),P.V(13,[68,127]),-5,null),
+    ar:P=>both(q=>tube(P.V(q*25,add(P.P.p.gr,[0,9])),P.V(q*25,add(P.P.p.gr,[0,-4])),2.6)),
+    fr:(P,p)=>{const a=p.a+6.9,g=(x,c)=>r45(a+x,c),V=P.V,d=poly([V(-25,g(0,-25)),V(25,g(0,-25)),V(25,g(0,13)),V(-25,g(0,13))]);
+      return(foc?`<g opacity=".55">${pth(d,"#8b929a",INK,.9)}</g>`:pth(d,"#8b929a",INK,.9,' fill-opacity=".35"'))+both(q=>tube(V(q*31,r45(104,17)),[100+q*31,150],4.4))+rail(P,31,r45(104,17),4.4)+rail(P,38,g(16,3),3.2)+both(q=>edge(V(q*39,g(16,3)))+edge(V(q*34,g(16,3)),10.5))+tube([62,150],[138,150],4)}},
+  inclinemach:{c:80,vz:.26,x0:108,ex:[27,23],wx:[21,15],kx:13,ax:14,
+    bk:(P,p,k)=>shadow(104,84)+tower(160,24,k*13)+path([[80,14],[172,14],[172,24]],3.6)+tube([46,150],[164,150],4.4)+tube([80,150],[80,12],5)+rest(P)+seat(P,[92,121])+rail(P,24,[38,26],4.4)+both(q=>wheel(P.V(q*24,[38,26]),4.4)),
+    ar:(P,p,k)=>both(q=>{const g=P.V(q*mix(21,15,k),p.gr||P.P.p.gr);return path([P.V(q*24,[38,26]),add(g,[q*7,-15]),add(g,[q*6,-3])],3.8)+tube(add(g,[q*8,0]),add(g,[-q*7,0]),3,"#4a5158")})},
+  pulldown:{back:1,vz:.16,x0:92,ex:[25,27],wx:[30,27],kx:12,ax:12,
+    bk:(P,p,k)=>{const g=P.V(0,P.P.p.gr),e=x=>mix(30,27,k)+x;return shadow(100,52)+tower(87.5,10,k*14)+tube([74,150],[126,150],4)+roll(P,17,[102,98],8)+cable([[100,16],add(g,[0,-4])])+path([add(g,[-e(8),5]),add(g,[-e(1),0]),add(g,[e(1),0]),add(g,[e(8),5])],2.6,"#c9ced3")+bolt(add(g,[0,-3]))},
+    fr:P=>seat(P,[72,121])+tube([80,150],[120,150],4)},
+  cablerow:{back:1,vz:.16,x0:54,ex:[16,27],wx:[5,8],kx:13,ax:10,
+    bk:(P,p,k)=>shadow(100,50)+tower(87.5,20,k*13)+both(q=>pad(P.V(q*10,[121,134]),P.V(q*10,[127,108]),-11,null))+tube([84,150],[116,150],4)+cable([P.V(0,[150,96]),P.V(0,P.P.p.gr)]),
+    fr:P=>seat(P,[50,130])+tube([84,150],[116,150],4)},
+  hammer:{vz:.12,x0:96,ex:17.5,wx:[19,17],kx:8.8,ax:9.6,
+    bk:()=>shadow(100,32),ar:(P,p,k)=>both(q=>bellT(P,q*mix(19,18,k),grip(P.P),P.P.F.n)),fr:(P,p,k)=>both(q=>bellT(P,q*mix(19,18,k),grip(P.P),P.P.F.n,1))},
+  legcurl:{c:80,vz:.42,x0:104,ex:19,wx:17,kx:11,ax:10.5,
+    bk:(P,p,k)=>shadow(104,84)+tower(160,34,k*14)+tube([46,150],[164,150],4.4)+rest(P)+seat(P,[84,111])+both(q=>tube(P.V(q*21,[96,114]),[80+q*21,150],4)),
+    ar:P=>roll(P,17,P.P.Q(27,12.2),8)+both(q=>wheel(P.V(q*21,P.P.K),4.6)+tube(P.V(q*21,P.P.K),P.V(q*21,P.P.G(27,-8)),3.4))+roll(P,20,P.P.G(27,-8),8)+both(q=>tube(P.V(q*17,[93,92]),P.V(q*17,[93,84]),2.8))},
+  legext:{c:80,vz:.42,x0:104,ex:21,wx:20,kx:11,ax:10.5,
+    bk:(P,p,k)=>shadow(104,84)+tower(160,34,k*14)+tube([46,150],[164,150],4.4)+rest(P)+seat(P,[86,111])+both(q=>tube(P.V(q*22,[96,114]),[80+q*22,150],4)+tube(P.V(q*20,[80,119]),P.V(q*20,[80,108]),2.8)),
+    ar:P=>both(q=>wheel(P.V(q*22,P.P.K),4.6)+tube(P.V(q*22,P.P.K),P.V(q*22,P.P.G(28,7.6)),3.4))+roll(P,21,P.P.G(28,7.6),8)},
+  calfseat:{back:1,vz:.12,x0:100,ex:19,wx:12,kx:11.5,ax:10.5,
+    bk:(P,p)=>{const a=add(P.P.K,[-2,-11]);return shadow(100,52)+tube([100,150],P.V(0,[156,108]),4.6)+rail(P,30,[139,a[1]-5],3.2)+both(q=>edge(P.V(q*31,[139,a[1]-5]))+edge(P.V(q*26,[139,a[1]-5]),10))+roll(P,17,add(P.P.K,[-1,-9]),6)+rail(P,20,[120,142],4)+both(q=>tube(P.V(q*20,[120,142]),[100+q*20,150],3.6))+tube([76,150],[124,150],4)},
+    fr:P=>seat(P,[68,113])},
+  inclinedb:{vz:.3,x0:121,ex:[29,21],wx:[25,15],kx:14,ax:16,
+    bk:P=>shadow(100,46)+tube([78,150],[122,150],4)+rest(P)+seat(P,[92,124]),
+    ar:(P,p,k)=>both(q=>{const g=P.V(q*mix(25,15,k),P.P.p.gr);return bell(g,0)+heads(g,0)})},
+  pullup:{back:1,c:118,vz:.14,x0:100,ex:[24,27],wx:[24,24],kx:9.5,ax:8.5,
+    bk:(P,p,k)=>shadow(118,62,178)+tower(105.5,24,14-k*14,176)+path([[84,176],[84,9],[152,9],[152,176]],4.4)+tube([78,176],[158,176],4.4)+both(q=>path([P.V(q*24,[166,12]),P.V(q*24,P.P.p.gr),P.V(q*30,add(P.P.p.gr,[0,3]))],3)),
+    fr:P=>{const a=P.V(0,add(P.P.K,[-12,7]));return pad(add(a,[-17,0]),add(a,[17,0]),-5.5,[0,-2])+tube(add(a,[17,3]),[150,a[1]+3],3.6)+wheel([152,a[1]+3],3.8)}},
+  preacher:{c:80,vz:.3,x0:100,ex:13,wx:[13,12],kx:17,ax:17,
+    bk:(P,p,k)=>shadow(104,84)+tower(160,40,k*13)+tube([50,150],[164,150],4.4)+seat(P,[66,121]),
+    md:P=>{const V=P.V,U=P.P.U,a=U(1,-6),b=U(31,-6),d=poly([V(-22,a),V(22,a),V(22,b),V(-22,b)]);return tube(add(V(0,b),[0,2]),[80,150],5)+pth(d,DK,INK,1)+pth(poly([add(V(-20,a),[0,2]),add(V(20,a),[0,2])],1),"none","#69727c",.6)},
+    ar:(P,p,k)=>both(q=>wheel(P.V(q*24,P.P.E),4.4)+path([P.V(q*24,P.P.E),P.V(q*24,P.P.F(22,-2)),P.V(q*17,P.P.p.gr||grip(P.P))],3.2))+rail(P,18,grip(P.P),2.6,"#4a5158")},
+  pushdown:{back:1,vz:.12,x0:86,ex:17.5,wx:[10,12],kx:8.8,ax:9.6,
+    bk:(P,p,k)=>{const g=P.V(0,grip(P.P));return shadow(100,50)+tower(87.5,8,k*15)+tube([76,150],[124,150],4)+cable([[100,14],add(g,[0,-4])])+tube(add(g,[-18,0]),add(g,[18,0]),2.6,"#c9ced3")}},
+  goblet:{vz:.16,x0:94,ex:[15,13],wx:4.6,kx:[9.5,19],ax:13.5,
+    bk:()=>shadow(100,36),ar:P=>{const g=P.V(0,add(P.P.p.gr,[2.4,6]));return bell(g,90)+heads(g,90)}},
+  dbrdl:{back:1,vz:.16,x0:97,ex:[17.5,16],wx:[18,14],kx:8.8,ax:9.4,
+    bk:(P,p,k)=>shadow(100,36)+both(q=>{const g=P.V(q*mix(18,14,k),P.P.p.gr);return bell(g,0)+heads(g,0)})},
+  abcrunch:{c:80,vz:.26,x0:110,ex:[17,19],wx:11,kx:11,ax:10,
+    bk:(P,p,k)=>shadow(104,84)+tower(160,30,k*13)+tube([46,150],[164,150],4.4)+tube([80,150],P.V(0,[54,62]),5)+pad(P.V(-11,[69,112]),P.V(-11,[62,66]),-22,[0,-2])+seat(P,[92,119])+rail(P,21,[68,92],3.6),
+    ar:P=>both(q=>{const a=P.V(q*21,[73,92]),g=P.V(q*11,P.P.p.gr);return path([a,add(mp(a,g,.6),[q*7,0]),add(g,[q*5,0])],3.4)+tube(add(g,[q*6,0]),add(g,[-q*4,0]),2.8,"#4a5158")+wheel(a,4.6)}),
+    fr:P=>roll(P,16,[119,131],7)},
+  // the three machines whose first view is from the front or back: side view
+  fly:{m:{chest:1,fdelt:.5},A:{az:4,el:14},B:{az:82,el:26},
+    pose:p=>({...p,hip:[84,105],t:-4,foot:[117,145.5],EW:swing(p)}),
+    bk:(P,p,k)=>shadow(92,78)+tower(8,26,k*14)+tube([22,150],[134,150],4.4)+tube([56,150],[56,16],5)+path([[20,18],[92,18]],4.4)+tube([56,96],P.T(-15,20),3.4)+pad(P.T(-10.5,2),P.T(-11,54),5.5)+bench(70,102,115)+arc(P,1),
+    md:()=>"",fr:P=>arc(P)},
+  reardelt:{m:{rdelt:1,upperback:1,traps:.5},A:{az:76,el:14},B:{az:2,el:6},
+    pose:p=>({...p,hip:[80,105],t:3,foot:[108,145.5],EW:swing(p)}),
+    bk:(P,p,k)=>shadow(108,78)+tower(156,26,k*14)+tube([44,150],[166,150],4.4)+tube([126,150],[126,16],5)+path([[86,18],[168,18]],4.4)+tube([126,84],P.T(14,30),3.4)+pad(P.T(12.6,48),P.T(12.6,14),5.5)+bench(62,96,115)+arc(P,1),
+    fr:P=>arc(P)},
+  lateral:{m:{sdelt:1,fdelt:.5,traps:.5},A:{abd:14},B:{abd:86,up:2},
+    pose:p=>{const a=rad(p.abd);return{hip:[84,105],t:-3,foot:[117,145.5],sp:[0,L.t+(p.up||0)],EW:[[1,C(a)*L.ua,SN(a)*L.ua],[L.fa,C(a)*L.ua-1,SN(a)*L.ua-1.5]]}},
+    bk:(P,p,k)=>shadow(92,78)+tower(8,34,k*13)+tube([22,150],[134,150],4.4)+tube([56,150],[56,38],5)+path([[20,40],[56,40]],4.4)+tube([56,96],P.T(-15,20),3.4)+pad(P.T(-10.5,2),P.T(-11,54),5.5)+bench(70,102,115)+tube([56,58],add(P.S,[-6,-2]),3.4),
+    fr:P=>{const a=mp(P.S,P.E,.62),n=add(a,[0,6]);return wheel(add(P.S,[-8,-1]),4.6)+path([add(P.S,[-8,-1]),add(P.E,[-9,2]),add(P.E,[2,7])],3.2)+roller(add(P.E,[2,6.6]),4.2,[8,-1])+tube(add(P.gr,[0,-5]),add(P.gr,[0,5]),2.6,"#4a5158")}}
+};
+// arms swinging in the horizontal plane, seen from the side: [forward, down, outward] of elbow and wrist
+function swing(p){const a=rad(p.az),b=rad(p.az+p.el),E=[SN(a)*L.ua,2,C(a)*L.ua];return[E,[E[0]+SN(b)*L.fa,1,E[2]+C(b)*L.fa]]}
+// swing arm of the pec deck / rear delt machine, from the pivot above the head down to the handle
+function arc(P,far){const Q=far?shift(solve({...P.p,nr:-1}),FAR):P,g=grip(Q),a=add([88,20],far?FAR:[-3,3]),b=[g[0],a[1]+(g[1]-a[1])*.28];return path([a,b,add(g,[0,-9])],3.2,far?"#9aa1a9":undefined)+tube(add(g,[0,-9]),add(g,[0,9]),2.6,"#4a5158")+wheel(a,4)}
+
 // ease in-out over a 3 s loop: 1.2 s up, .3 s hold, 1.2 s down, .3 s hold
 function phase(t){const c=t%3000,e=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;return c<1200?e(c/1200):c<1500?1:c<2700?1-e((c-1500)/1200):0}
 // the loop runs up and down the same poses, so finished frames are kept (60 steps per figure)
 const seen=new Map();
-function frame(id,k){if(!EX[id])return null;foc=A.look==="focus";const n=R(Math.max(0,Math.min(1,+k||0))*60),q=id+n+(foc?"f":"");let s=seen.get(q);if(!s){if(seen.size>420)seen.clear();seen.set(q,s=draw(id,n/60))}return s}
-function draw(id,k){const x=EX[id],m=x.m;lit=[];G=(foc?"f":"g")+Object.keys(EX).indexOf(id).toString(36);const q=lerp(x.A,x.B,k),p=x.pose?x.pose(q,k):q,hk=(h,P)=>gear(h?h(P,q,k):"");let s;
+// views(id) -> the two views of an exercise, its usual one first; frame(id, k) draws the usual one, frame(id, k, view) the one asked for
+const views=id=>{const x=EX[id];return x?x.view?[x.view,"side"]:["side",ALT[id].back?"back":"front"]:null};
+function frame(id,k,v){if(!EX[id])return null;foc=A.look==="focus";const n=R(Math.max(0,Math.min(1,+k||0))*60),q=id+n+(foc?"f":"")+(v||"");let s=seen.get(q);if(!s){if(seen.size>760)seen.clear();seen.set(q,s=draw(id,n/60,v))}return s}
+function draw(id,k,v){const main=EX[id],two=v&&v!==views(id)[0],x=two&&main.view?ALT[id]:main,o=two&&!main.view?ALT[id]:0,m=x.m;lit=[];G=(foc?"f":"g")+Object.keys(EX).indexOf(id).toString(36)+(two?"b":"");
+  const q=lerp(x.A,x.B,k),p=x.pose?x.pose(q,k):q,hk=(h,P)=>gear(h?h(P,q,k):"");let s;
   if(x.view){const back=x.view==="back",P=solveF(p,back),all=f=>P.sides.map(f).join(""),fists=()=>all(b=>fist(b.W,b.F));
     s=hk(x.bk,P)+(back?body(()=>fists()+all(b=>armF(P,b,m,1))+all(b=>shank(P,b,m,1))+bodyF(P,m,1)+shortsF(P,1))
       :body(()=>bodyF(P,m)+shortsF(P)+all(b=>shank(P,b,m)+thighF(P,b,m))+all(b=>armF(P,b,m))+deltsF(P,m))+hk(x.ar,P)+body(fists))+hk(x.fr,P)+through()}
-  else{let P=solve(p);if(x.fix){x.fix(P);P=solve(P.p)}if(!P.gr)P.gr=grip(P);const f=shift(P,FAR);
-    s=hk(x.bk,P)+body(()=>(x.far!==0?arm(f,m,1)+leg(f,m,1)+shorts(f,m,1):"")+torso(P,m)+leg(P,m)+shorts(P,m))+hk(x.md,P)+body(()=>arm(P,m),x.fr?"":through())+hk(x.fr,P)+(x.fr?through():"")}
-  return`<svg viewBox="0 0 200 160" xmlns="http://www.w3.org/2000/svg">${defs()}${ground}<g transform="${x.vw?`translate(${x.vw[1]} ${x.vw[2]}) scale(${R(x.vw[0]*100)/1000})`:"scale(.1)"}" stroke-linejoin="round" stroke-linecap="round">${s}</g>${x.view==="back"?'<text x="6" y="14" font-size="9" font-family="sans-serif" fill="#6f675d">hátulról</text>':""}</svg>`}
+  else{let P=solve(p);if(x.fix){x.fix(P);P=solve(P.p)}if(!P.gr)P.gr=grip(P);
+    if(o){const T=turn(P,o,k),all=f=>T.sides.map(f).join(""),fists=()=>all(b=>fist(b.W,b.F));
+      s=hk(o.bk,T)+(o.back?body(()=>fists()+all(b=>armF(T,b,m,1))+legT(T,m)+bodyF(T,m,1)+shortsF(T,1,m))
+        :body(()=>bodyF(T,m)+shortsF(T)+legT(T,m))+hk(o.md,T)+body(()=>all(b=>armF(T,b,m))+deltsF(T,m))+hk(o.ar,T)+body(fists))+hk(o.fr,T)+through()}
+    else{const f=shift(p.EW?solve({...P.p,nr:-1}):P,FAR);
+      s=hk(x.bk,P)+body(()=>(x.far!==0?arm(f,m,1)+leg(f,m,1)+shorts(f,m,1):"")+torso(P,m)+leg(P,m)+shorts(P,m))+hk(x.md,P)+body(()=>arm(P,m),x.fr?"":through())+hk(x.fr,P)+(x.fr?through():"")}}
+  const vw=x.vw,tag=v?{side:"oldalr&#243;l",front:"el&#246;lr&#337;l",back:"h&#225;tulr&#243;l"}[v]:x.view==="back"?"hátulról":"";
+  return`<svg viewBox="0 0 200 160" xmlns="http://www.w3.org/2000/svg">${defs()}${ground}<g transform="${vw&&!(o&&o.full)?`translate(${vw[1]} ${vw[2]}) scale(${R(vw[0]*100)/1000})`:"scale(.1)"}" stroke-linejoin="round" stroke-linecap="round">${s}</g>${tag?`<text x="6" y="14" font-size="9" font-family="sans-serif" fill="#6f675d">${tag}</text>`:""}</svg>`}
 // look: "full" = natural body, "focus" = grey see-through body, only the worked muscles in colour
-const A={EX,frame,phase,look:"full"};return A})();
+const A={EX,frame,phase,views,look:"full"};return A})();
 if(typeof module!=="undefined")module.exports=AN;
