@@ -46,7 +46,7 @@ const w=dom.window,$=s=>w.document.querySelector(s),$$=s=>[...w.document.querySe
   [...$$("#tabs button")].find(b=>b.textContent.includes("Alsó A")).click();
   const names=$$("#list .ex h3").map(h=>h.textContent).join("|");
   console.assert(names.includes("Ülő vádli")&&!names.includes("Álló vádli")&&names.split("|").length===4,"kedd "+names);
-  console.assert($$("#list .ex > .pic.anim svg").length===4,"drawn figure on every Kedd card");
+  console.assert($$("#list .ex > .pic.anim2 .fig svg").length===8,"two views on every Kedd card");
   // progress: the Felső B incline DB press has today's entry only -> no trend yet, but the week box shows
   [...$$("#tabs button")].find(b=>b.textContent.includes("Felső B")).click();
   console.assert($("#list .week")&&$("#list .week").textContent.includes("edzés"),"week summary");
