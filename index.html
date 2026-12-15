@@ -90,6 +90,12 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .en{color:var(--muted);font-size:.78em}
 .scheme{font-family:var(--head);font-weight:700;font-size:1.25rem;letter-spacing:.02em;white-space:nowrap;font-variant-numeric:tabular-nums}
 .scheme small{display:block;font-family:var(--body);font-weight:500;font-size:.55em;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:right}
+/* progress: per-exercise trend + weekly summary */
+.trend{display:flex;align-items:center;gap:10px;font-size:.85em;color:var(--muted)}
+.trend svg{flex:1;height:44px;min-width:0}.trend b{color:var(--text)}
+.trend .up{color:var(--ok)}.trend .down{color:#e5534b}
+.week{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;font-size:.9em;display:grid;gap:4px}
+.week b{font-family:var(--head);text-transform:uppercase;letter-spacing:.04em}.week .up{color:var(--ok)}.week .stall{color:var(--warn)}
 .info{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .info>div{border-radius:10px;padding:8px 10px;background:var(--panel2);min-width:0}
 .info small{display:block;font-size:.68em;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
@@ -297,7 +303,7 @@ const P=(a,b)=>b?["pics/"+a,"pics/"+b]:["pics/"+a];
 const X=(id,m,hu,en,scheme,t,what,pics,alt,how)=>({id,m,hu,en,scheme,t,what,pics,alt,how});
 const A=(hu,en,what,pics)=>({hu,en,what,pics});
 const DAYS=[
- {id:"tue",hu:"Hétfő",title:"Felső A",note:"Mell · Hát · Hátsó váll · Bicepsz · Tricepsz",ex:[
+ {id:"tue",hu:"Hétfő",title:"Felső A",note:"Mell · Hát · Hátsó váll · Bicepsz",ex:[
   X("chestpress","chest","Mellnyomó gép","Chest press machine","3 × 8–12","u",
     "Ülős gép magas támlával, előtted mellmagasságban két fogantyú, amit előre tolsz.",P("Machine-bench-press-1.png","Machine-bench-press-2.png"),
     A("Fekvenyomás kézisúlyzóval","Dumbbell bench press","Lapos padon fekve két kézisúlyzót nyomsz fel a mellkasod fölé.",P("Bench-press-1.png","Bench-press-2.png")),
@@ -340,7 +346,7 @@ const DAYS=[
     ["Állj háttal a csigának, kötél a fejed mögött, könyök felfelé mutat, egyik láb előrébb.",
      "Nyújtsd ki a karod előre-felfelé, amíg egyenes. Lassan engedd vissza a fejed mögé, amíg a tricepsz nyúlik.",
      "A könyök maradjon a helyén, ne nyíljon szét. Ne homoríts nagyot a derekaddal."])]},
- {id:"wed",hu:"Kedd",title:"Alsó A",note:"Comb eleje · Comb hátulja · Vádli · Far oldalt · Alkar",ex:[
+ {id:"wed",hu:"Kedd",title:"Alsó A",note:"Comb eleje · Comb hátulja · Vádli",ex:[
   X("legpress","quads","Lábtoló gép","Leg press","3 × 8–12","l",
     "Nagy, ferde gép: hátradöntött ülés, előtted egy nagy lap, amit a lábaddal tolsz el. Az ülés mellett oldalt biztonsági karok vannak.",P("Leg-press-1-1024x670.png","Leg-press-2-1024x670.png"),
     A("Kehelyguggolás kézisúlyzóval","Goblet squat","Egy kézisúlyzót a mellkasod előtt tartasz és guggolsz.",P("Squats_using_dumbbells_1.png","Squats-using-dumbbells-2.png")),
@@ -414,7 +420,7 @@ const DAYS=[
     ["Csiga a legfelső állásba, rövid rúd rá. Fogd tenyérrel lefelé, állj közel, és dőlj kicsit előre.",
      "A könyököd a tested mellé szorítva marad. Told le a rudat, amíg a karod egyenes, aztán lassan engedd vissza, amíg az alkarod kicsit a vízszintes fölé ér.",
      "Csak az alkarod mozog. Ne mozogjon a vállad és a könyököd, és ne a testsúlyoddal told le."])]},
- {id:"sat",hu:"Péntek",title:"Alsó B",note:"Comb eleje · Comb hátulja · Vádli · Has · Comb belső",ex:[
+ {id:"sat",hu:"Péntek",title:"Alsó B",note:"Comb eleje · Comb hátulja · Vádli · Has",ex:[
   X("hacksquat","quads","Hack guggoló gép","Hack squat machine","3 × 8–12","l",
     "Ferde gép: a hátad egy döntött támlán, két párna a válladon, a lábad egy nagy ferde lapon. A guggolás biztonságos gépes változata.",P("Hack-squat-machine-1.png"),
     A("Guggolás Smith gépen","Smith machine squat","Smith gép (sínen futó rúd), rúd a hátadon, guggolsz. Vagy csináld még egyszer a lábtolót.",P("Squats-1.png","Squats-2.png")),
@@ -455,13 +461,28 @@ const EXTRA=[E("hscpress","chest","Hammer Strength mellnyomó","Hammer Strength 
   E("bridge","glutes","Csípőemelés","Glute bridge","3 × 10–15","l",P("Bridge-1.png","Bridge-2.png"),"Hanyatt fekve, talp a földön, felemeled a csípőd."),
   E("kickback","glutes","Farizom hátrarúgás","Glute kickback","3 × 12–15","s",P("One-legged-kickback-1.png","One-legged-kickback-2.png"),"Négykézláb vagy csigán, a lábad hátrafelé told."),
   E("rdl","hams","Román felhúzás rúddal","Barbell Romanian deadlift","3 × 8–12","l",P("Romanian-deadlift-1.png","Romanian-deadlift-2.png"),"Rúd a kezedben, egyenes háttal előredőlsz csípőből.")];
+EXTRA.push(
+  X("hammer","biceps","Kalapács bicepsz","Dumbbell hammer curl","3 × 8–12","s",
+    "Nem kell gép: két kézisúlyzó, tenyerek egymás felé (mintha két kalapácsot fognál).",P("Bicep-hammer-curl-1.png","Bicep-hammer-curl-2.png"),
+    A("Bicepsz hajlítás csigán","Standing cable curl","Alsó csiga, rövid rúd, tenyér felfelé.",P("Standing-biceps-curl-with-cable-1.png","Standing-biceps-curl-with-cable-2.png")),
+    ["Állj egyenesen, súlyzók a combod mellett, tenyerek egymás felé, könyök a tested mellett.",
+     "Hajlítsd fel a súlyzókat a vállad felé (egyszerre vagy felváltva), a tenyered végig befelé néz. Fent szorítsd meg, 2–3 mp alatt engedd le.",
+     "Ne hintázz a derekaddal, és ne told előre a könyököd. Ha hintázni kell, túl nehéz."]),
+  X("goblet","quads","Kehelyguggolás kézisúlyzóval","Dumbbell goblet squat","3 × 8–12","l",
+    "Egy kézisúlyzó, függőlegesen a mellkasod előtt, két kézzel fogod a felső végét. Gép nem kell.",P("Squats_using_dumbbells_1.png","Squats-using-dumbbells-2.png"),
+    A("Lábtoló gép","Leg press","Ülős gép, a lábaddal told el a lapot.",P("Leg-press-1-1024x670.png","Leg-press-2-1024x670.png")),
+    ["Állj kicsit vállszélességnél szélesebben, lábujjak enyhén kifelé, a súlyzó a mellkasodhoz szorítva.",
+     "Guggolj le, mintha egy székre ülnél, amíg a combod párhuzamos a földdel; a könyököd a térded között. Told fel a teljes talpaddal.",
+     "Egyenes hát, a sarkad maradjon lent, a térded a lábujjaid irányába menjen, ne befelé."]));
 const CAT={};for(const d of DAYS)for(const x of d.ex)CAT[x.id]=CAT[x.id]||x;for(const x of EXTRA)CAT[x.id]=x;
 // default plan as ids; Chris 12-09: seated calf only (Kedd too), forearm on Kedd
-for(const d of DAYS)d.def=d.ex.map(x=>x.id);
-{const k=DAYS.find(d=>d.id==="wed");k.def=k.def.map(id=>id==="calfstand"?"calfseat":id)}
-// Chris 12-09: no flat chest press machine at his gym (never did it); Monday gets the preacher curl (short head) instead
-{const k=DAYS.find(d=>d.id==="tue");k.def=["inclinemach"].concat(k.def.filter(id=>id!=="chestpress"&&id!=="inclinemach"));k.def.splice(k.def.indexOf("inclinecurl")+1,0,"preacher")}
-function applyPlan(){for(const d of DAYS){const ids=S.plan&&Array.isArray(S.plan[d.id])?S.plan[d.id]:d.def;d.ex=ids.map(id=>CAT[id]).filter(Boolean)}}
+// Chris 12-15: one fixed plan = last week's (Dec 3) + rear delt and preacher from Dec 9; he has no flat chest press (incline instead),
+// doesn't know hack squat (goblet squat instead), seated calves only. Don't change it unless he asks.
+const PLAN_DEF={tue:["inclinemach","pulldown","cablerow","reardelt","hammer"],wed:["legpress","legcurl","legext","calfseat"],
+  fri:["inclinedb","pullup","fly","lateral","preacher","pushdown"],sat:["goblet","dbrdl","calfseat","abcrunch"]};
+for(const d of DAYS)d.def=PLAN_DEF[d.id];
+function applyPlan(){if(S.planVer!==2){S.plan={};S.planVer=2} // 12-15: drop old edits once, start from the fixed plan
+  for(const d of DAYS){const ids=S.plan&&Array.isArray(S.plan[d.id])?S.plan[d.id]:d.def;d.ex=ids.map(id=>CAT[id]).filter(Boolean)}}
 
 /* ---------- settings (one object, defaults in one place) ---------- */
 const DEFAULTS={theme:"auto",accent:"",bg:"",panel:"",text:"",radius:14,fontSize:15,density:"cozy",
@@ -562,6 +583,7 @@ function renderDay(){applyPlan();
   [day.ex.length+" gyakorlat",total+" sorozat","kb. "+(Math.round((total*2.5+8)/5)*5)+" perc"].forEach(t=>meta.append(el("span",null,t)));
   $("#progText").textContent=done+"/"+total;$("#progFill").style.width=(total?done/total*100:0)+"%";
   const list=$("#list");list.textContent="";
+  const wk=weekSummary();if(wk)list.append(wk);
   let currentMarked=false;
   // skipped = not finished, but a later exercise is (machine was busy); "Később" hides it for today
   const full=day.ex.map(x=>doneCount(x)>=range(x).sets),lastFull=full.lastIndexOf(true),ok=skipOk();
@@ -585,6 +607,7 @@ function renderDay(){applyPlan();
     if(S.suggestNext){const d=el("div","target"+(tg.up?" up":""));d.append(el("small",null,tg.up?"Ma · emelj":"Ma"),el("b",null,tg.text));info.append(d)}
     if(info.children.length===1)info.classList.add("solo");
     if(info.children.length)card.append(info);
+    const tr=trendFor(id);if(tr)card.append(tr);
     // set grid: kg, reps, tick. Ticking saves the set (and starts the rest timer).
     const sets=el("div","sets");const sh=el("div","sethead");["Sor.","kg","Ismétlés",""].forEach(t=>sh.append(el("span",null,t)));sets.append(sh);
     for(let k=0;k<r.sets;k++){
@@ -682,6 +705,33 @@ function renderEdit(){
   reset.onclick=()=>{const p=Object.assign({},S.plan);delete p[day.id];setSetting("plan",p)};
   add.append(reset);list.append(add);
 }
+// estimated 1-rep max of a session's best set (Epley); old entries had one kg and no reps
+function e1(e){const ss=(e.sets||[]).filter(Boolean);if(!ss.length)return +e.kg||0;return Math.max(...ss.map(x=>(+x.kg||0)*(1+(+x.reps||0)/30)))}
+function trendFor(id){const es=entries(id).filter(e=>e1(e)>0).slice(-12);if(es.length<2)return null;
+  const v=es.map(e1),lo=Math.min(...v),hi=Math.max(...v),W=200,H=40,pad=4;
+  const pts=v.map((y,i)=>[pad+i*(W-2*pad)/(v.length-1),H-pad-(hi>lo?(y-lo)/(hi-lo):.5)*(H-2*pad)]);
+  const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 "+W+" "+H);svg.setAttribute("preserveAspectRatio","none");
+  const d=r1(v[v.length-1]-v[0]);svg.setAttribute("role","img");svg.setAttribute("aria-label","Becsült max "+es.length+" edzés alatt: "+r1(v[0])+" → "+r1(v[v.length-1])+" kg");
+  svg.innerHTML='<polyline fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke" points="'+pts.map(p=>p.join(",")).join(" ")+'"/>'+
+    pts.map(p=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="2.5" fill="currentColor"/>').join("");
+  const t=el("div","trend");svg.classList.add(d>0?"up":d<0?"down":"same");t.append(svg);
+  const lab=el("div");lab.append(el("b",null,r1(v[v.length-1])+" kg"),document.createTextNode(" becsült max"),el("br"),
+    el("span",d>0?"up":d<0?"down":null,(d>0?"+":"")+d+" kg, "+es.length+" edzés"));t.append(lab);return t}
+// this week (Mon-Sun): sessions, sets, which exercises went up vs. stalled against the last session before
+function weekSummary(){const n=new Date(),mon=new Date(n.getFullYear(),n.getMonth(),n.getDate()-((n.getDay()+6)%7));
+  const key=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"),from=key(mon);
+  const days=new Set(),up=[],stall=[];let sets=0;
+  for(const x of Object.values(CAT))for(const id of [x.id,x.id+"_alt"]){const es=entries(id);if(!es.length)continue;
+    const now=es.filter(e=>e.date>=from),before=es.filter(e=>e.date<from);
+    now.forEach(e=>{days.add(e.date);sets+=(e.sets||[]).filter(Boolean).length});
+    if(now.length&&before.length){const a=Math.max(...now.map(e1)),b=e1(before[before.length-1]);const nm=(id.endsWith("_alt")&&x.alt?x.alt:x).hu;
+      if(a>b+0.01)up.push(nm);else stall.push(nm)}}
+  if(!days.size)return null;
+  const w=el("section","week");w.setAttribute("aria-label","Heti összesítő");
+  w.append(el("b",null,"Ez a hét"),el("div",null,days.size+" edzés · "+sets+" sorozat"));
+  if(up.length)w.append(el("div","up","Erősebb: "+up.join(", ")));
+  if(stall.length)w.append(el("div","stall","Nem nőtt: "+stall.join(", ")));
+  return w}
 function setStatus(text,ok){$("#statusText").textContent=text;$("#status").classList.toggle("ok",!!ok)}
 let toastT=null;function toast(t){const e=$("#toast");e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,2600)}
 
