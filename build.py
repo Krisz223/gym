@@ -1,6 +1,6 @@
-# Builds the iPhone home-screen app (index.html) from the artifact page ../gym/page/gym-log.html. Run after every page change.
+# Builds the iPhone home-screen app (index.html) from src/gym-log.html. Run after every page change.
 import hashlib,os,re
-src=open(os.path.join(os.path.dirname(__file__),'../gym/page/gym-log.html'),encoding='utf8').read()
+src=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'src','gym-log.html'),encoding='utf8').read()
 def rep(a,b):
     global src; assert src.count(a)==1,a[:60]; src=src.replace(a,b)
 rep('useLocal("Csak ezen az eszközön mentődik");return','useLocal("Mentve a telefonodon · csak te látod");return')

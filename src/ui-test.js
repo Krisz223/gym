@@ -1,0 +1,59 @@
+const {JSDOM}=require("jsdom");const fs=require("fs");
+const html=fs.readFileSync(process.argv[2],"utf8");
+const store={};let listener=null;const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const snap=()=>({docs:Object.entries(store).map(([id,v])=>({id,exists:true,data:()=>JSON.parse(JSON.stringify(v))}))});
+const strip=v=>JSON.parse(JSON.stringify(v,(k,x)=>Array.isArray(x)?x.filter(e=>e!==null):x)); // db that drops nulls in arrays
+const db={collection:()=>({doc:id=>({set:async b=>{await sleep(80);store[id]=strip(b);setTimeout(()=>listener&&listener(snap()),30)}}),onSnapshot:(f)=>{listener=f;setTimeout(()=>f(snap()),5)}})};
+const dom=new JSDOM(html,{runScripts:"dangerously",pretendToBeVisual:true,beforeParse(w){w.claude={use:async n=>n==="db"?db:{id:async()=>"u1"}};w.navigator.vibrate=()=>{}}});
+const w=dom.window,$=s=>w.document.querySelector(s),$$=s=>[...w.document.querySelectorAll(s)];
+(async()=>{
+  await sleep(100);
+  const tab=$$("#tabs button").find(b=>b.textContent.includes("Felső B"));tab.click();
+  const ex=()=>$$("#list .ex")[0];const rows=()=>[...ex().querySelectorAll(".setrow")];
+  const fill=(k,kg,reps)=>{const [a,b]=rows()[k].querySelectorAll("input");a.value=kg;a.dispatchEvent(new w.Event("input"));b.value=reps;b.dispatchEvent(new w.Event("input"))};
+  fill(0,20,12);rows()[0].querySelector(".tick").click();
+  fill(1,20,11);rows()[1].querySelector(".tick").click();   // fast second tap while first save in flight
+  fill(2,22,9);                                              // typed, not ticked yet
+  await sleep(400);                                          // snapshots arrive
+  const r2=rows()[2].querySelectorAll("input");console.assert(r2[0].value==="22"&&r2[1].value==="9","draft kept: "+r2[0].value+"/"+r2[1].value);
+  rows()[2].querySelector(".tick").click();await sleep(400);
+  const e=store.inclinedb.entries.at(-1);console.log(JSON.stringify(e.sets));
+  console.assert(e.sets.length===3&&e.sets.map(s=>s.i+":"+s.kg+"x"+s.reps).join()==="0:20x12,1:20x11,2:22x9","stored");
+  console.assert(ex().classList.contains("done"),"done class");
+  rows()[1].querySelector(".tick").click();await sleep(400);   // untick middle set
+  const e2=store.inclinedb.entries.at(-1);console.assert(e2.sets.map(s=>s.i).join()==="0,2","untick keeps slots "+JSON.stringify(e2.sets));
+  console.assert(rows()[2].querySelector(".tick").getAttribute("aria-pressed")==="true"&&rows()[1].querySelector(".tick").getAttribute("aria-pressed")==="false","ui slots");
+  console.assert(store.inclinedb.entries.length===1,"one entry per day");
+  // skip reminder: ex 1 is unfinished (set 2 unticked), finishing ex 2 must flag it
+  console.assert($("#skipBar").hidden,"no skip bar yet");
+  const ex2=()=>$$("#list .ex")[1];for(let k=0;k<3;k++){ex2().querySelectorAll(".setrow")[k].querySelector(".tick").click();await sleep(250)}
+  console.assert(!$("#skipBar").hidden&&$("#skipGo").textContent.includes("Kihagytad"),"skip bar shown");
+  console.assert(ex().classList.contains("skipped"),"skipped card red");
+  $("#skipOk").click();console.assert($("#skipBar").hidden&&!ex().classList.contains("skipped"),"later hides it");
+  // plan editor: remove, add, keyboard reorder, reset (Felső B tab still open)
+  $("#editBtn").click();console.assert($$("#list .erows")[0].children.length===6,"edit rows "+$$("#list .erows")[0].children.length);
+  [...$$("#list .erows")[0].querySelectorAll(".rm")][0].click();
+  let rows0=()=>[...$$("#list .erows")[0].children].map(r=>r.dataset.id);
+  console.assert(rows0().length===5&&!rows0().includes("inclinedb"),"removed "+rows0());
+  $$("#list .eadd input")[0].value="shrug";$$("#list .eadd input")[0].dispatchEvent(new w.Event("input"));
+  $$("#list .eadd .erows .btn")[0].click();console.assert(rows0().at(-1)==="shrug","added "+rows0());
+  const hs=$$("#list .erows")[0].querySelectorAll(".handle");hs[hs.length-1].dispatchEvent(new w.KeyboardEvent("keydown",{key:"ArrowUp",bubbles:true}));
+  console.assert(rows0().at(-2)==="shrug","moved up "+rows0());
+  $("#editBtn").click();console.assert($$("#list .ex").length===6&&$$("#list .ex h3")[4].textContent.includes("Vállvonogatás"),"plan used in day view");
+  $("#editBtn").click();[...$$("#list button")].find(b=>b.textContent.includes("Eredeti")).click();$("#editBtn").click();
+  console.assert($$("#list .ex")[0].querySelector("h3").textContent.includes("Ferdepados"),"reset");
+  // Kedd: seated calf + forearm, photos visible on the card
+  [...$$("#tabs button")].find(b=>b.textContent.includes("Alsó A")).click();
+  const names=$$("#list .ex h3").map(h=>h.textContent).join("|");
+  console.assert(names.includes("Ülő vádli")&&!names.includes("Álló vádli")&&names.split("|").length===4,"kedd "+names);
+  console.assert($$("#list .ex > .pic.anim svg").length===4,"drawn figure on every Kedd card");
+  // progress: the Felső B incline DB press has today's entry only -> no trend yet, but the week box shows
+  [...$$("#tabs button")].find(b=>b.textContent.includes("Felső B")).click();
+  console.assert($("#list .week")&&$("#list .week").textContent.includes("edzés"),"week summary");
+  const f=new w.Function("return [e1({sets:[{kg:100,reps:0}]}),e1({sets:[{kg:60,reps:10}]}),e1({kg:50})]")();
+  console.assert(f[0]===100&&Math.abs(f[1]-80)<1e-9&&f[2]===50,"e1 "+f);
+  w.eval('log.pulldown={entries:[{date:"2026-11-30",sets:[{i:0,kg:40,reps:10}]},{date:"2026-12-07",sets:[{i:0,kg:45,reps:10}]}]}');
+  const tr=w.eval('trendFor("pulldown")');console.assert(tr&&tr.textContent.includes("+6.7 kg")&&tr.querySelectorAll("circle").length===2,"trend "+(tr&&tr.textContent));
+  console.assert(w.eval("AN.look")==="focus","focus look by default");
+  w.eval('setSetting("figLook","full")');console.assert(w.eval("AN.look")==="full","switch to full look");w.eval('setSetting("figLook","focus")');
+  console.log("ui test done");process.exit(0)})();
