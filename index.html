@@ -323,26 +323,37 @@ const pth=(d,fill,st,w,x)=>`<path d="${d}" fill="${fill}"${st?` stroke="${st}" s
 // ---------- muscles ----------
 // "start|side A|side B|end", points "<bone>a,b": T = torso (x forward, y up), limbs = (along, front). Fibres run start -> end.
 const cache={};
+// focus look: the body becomes one grey, see-through shape and the worked muscles lie on top of it at full colour
+let foc=false,reds="";
+const red=s=>foc?(reds+=s,""):s;
+const DIM={"#2b2622":"#25282c","#8f8271":"#3d4248","#b3a592":"#4b5057","#d9cdbd":"#5b6168","#bdb1a1":"#4d5258","#e3d8c9":"#6b7179","#dfd4c5":"#6b7179","#ece4d8":"#737982","#c9beaf":"#565c63","#4b3a2c":"#2f3338","#6b5542":"#4a4f56","#6d6154":"#3d4248","#fff":"#b9bec4",
+  "#454d56":"#3b4046","#343a41":"#33373c","#525b65":"#444a51","#2c3137":"#272a2e","#6d7884":"#4a5057","#59626c":"#42474d","#434b54":"#2f3338","#f6f2ea":"#8d939a","#cfc9c0":"#767c83"};
+// what lies in front of a worked muscle turns see-through there: the muscle is laid over it once more, half clear (through()); helpers on the arm stay lighter than the trunk muscle behind them
+let lit=[];
+const through=()=>lit.map(d=>`<g opacity=".72">${d}</g>`).join("");
+const body=(f,mid="")=>{if(!foc)return f();reds="";const s=f().replace(/#[0-9a-f]{3,6}/g,c=>DIM[c]||c);if(reds){if(lit.length)reds=`<g opacity=".6">${reds}</g>`;lit.push(reds.replace(/ stroke="#8e1d15"/g,""))}return`<g opacity=".78">${s}</g>`+mid+reds};
+const gear=s=>foc&&s?`<g opacity=".62">${s}</g>`:s||"";
 function parse(s){return cache[s]||(cache[s]=s.split("|").map(g=>g.trim().split(/\s+/).map(t=>{const c=t.endsWith("!"),v=t.slice(1,c?-1:undefined).split(",");return[t[0],+v[0],+v[1],c]})))}
 const pts=(B,s)=>parse(s)[0].map(q=>{const p=B[q[0]](q[1],q[2]);if(q[3])p.push(1);return p});
 // a drawing layer: ink outline of all parts, skin, then muscles with fibres
-function layer(B,m,far){let op=1;const ink=[],lns=[],o={mus:"",fn:"",fr:"",ff:""};return{
+function layer(B,m,far){let op=1;const ink=[],lns=[],o={mus:"",red:"",fn:"",fr:"",ff:""};return{
   open(s,i,j){const q=pts(B,s);ink.push(curve(q));lns.push(curve(q.slice(i,j),1))},
   skin(s){lns.push(0);ink.push(typeof s==="string"&&s[0]!=="M"?curve(pts(B,s)):s)},
-  raw(s){o.mus+=s},use(b){B=b},fade(v){op=v},keys(k){m=k},
+  raw(s,v){o[foc&&v?"red":"mus"]+=s},use(b){B=b},fade(v){op=v},keys(k){m=k},
   // k: muscle key, s: definition, g: bulge factor, n: fibre count, out: part of the silhouette
   mu(k,s,g,n,out){const[a,A,Z,e]=parse(s).map(q=>q.map(t=>B[t[0]](t[1],t[2]))),S=a[0],E=e[0];
     if(g&&g!==1){const grow=P=>P.map(p=>{const l=len(S,E)||1,u=unit(S,E),h=(p[0]-S[0])*u[1]-(p[1]-S[1])*u[0];return add(p,[u[1],-u[0]],h*(g-1))});A.splice(0,9,...grow(A));Z.splice(0,9,...grow(Z))}
     const v=m[k]||0;if(far&&!v&&!out)return;const c=curve([[...S,a[0][3]?1:2],...A,[...E,e[0][3]?1:2],...Z.slice().reverse()]);if(out){ink.push(c);lns.push(0)}
-    o.mus+=`<path d="${c}" fill="url(#${G}${v>=1?"r":v?"p":far?"f":"m"})"${v?' stroke="#8e1d15"':""}/>`;
+    o[foc&&v?"red":"mus"]+=`<path d="${c}" fill="url(#${G}${v>=1?"r":v?"p":far?"f":"m"})"${v?' stroke="#8e1d15"':""}/>`;
     if(far)return;for(let i=1;i<=(n==null?2:n);i++){const q=i/((n==null?2:n)+1),e=A.length-1,a=A[0],z=Z[0],b=A[e],y=Z[e],ax=mix(a[0],z[0],q)*10,ay=mix(a[1],z[1],q)*10,bx=mix(b[0],y[0],q)*10,by=mix(b[1],y[1],q)*10,
         X=mix(S[0]*10,ax,.45),Y=mix(S[1]*10,ay,.45),U=mix(E[0]*10,bx,.45),V=mix(E[1]*10,by,.45),f=e?.3:0,x0=R(X),y0=R(Y),
         l="M"+x0+nn(y0)+cub(x0,y0,R(ax+(ax-(X+bx)/2)*f),R(ay+(ay-(Y+by)/2)*f),R(bx+(bx-(U+ax)/2)*f),R(by+(by-(V+ay)/2)*f),R(U),R(V));
       if(v)o.fr+=l;else o.fn+=l}},
   line(s){o.ff+=curve(pts(B,s),1)},
-  out(){const d=ink.join("");return(d?pth(ink.map((q,i)=>lns[i]||q).join(""),"none",INK,1.5)+pth(d,far?"#bdb1a1":"#d9cdbd"):"")+(op<1?`<g opacity="${R(op*100)/100}">`:"")+`<g stroke="${LINE}" stroke-width="3.5">${o.mus}</g>`+
-    (o.fn?pth(o.fn,"none","#b3a592",.26):"")+(o.fr?pth(o.fr,"none","#a3231a",.4):"")+(o.ff?pth(o.ff,"none",LINE,.45):"")+(op<1?"</g>":"")}}}
+  out(){const d=ink.join(""),fr=o.fr?pth(o.fr,"none","#a3231a",.4):"";if(foc&&o.red)red(`<g stroke-width="3.5"${op<1?` opacity="${R(op*100)/100}"`:""}>${o.red}${fr}</g>`);return(d?pth(ink.map((q,i)=>lns[i]||q).join(""),"none",INK,1.5)+pth(d,far?"#bdb1a1":"#d9cdbd"):"")+(op<1?`<g opacity="${R(op*100)/100}">`:"")+`<g stroke="${LINE}" stroke-width="3.5">${o.mus}</g>`+
+    (o.fn?pth(o.fn,"none","#b3a592",.26):"")+(foc?"":fr)+(o.ff?pth(o.ff,"none",LINE,.45):"")+(op<1?"</g>":"")}}}
 const defs=()=>{const g=(n,a,b,c)=>`<radialGradient id="${G}${n}" cx=".4" cy=".32" r=".75"><stop stop-color="${a}"/><stop offset=".55" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></radialGradient>`;
+  if(foc)return`<defs>${g("m","#7c828a","#676d75","#51565d")}${g("f","#5c6168","#50555c","#44494f")}${g("r","#ff6450","#ea3626","#b81e14")}${g("p","#bd6a62","#9c4c45","#7b3a35")}</defs>`;
   return`<defs>${g("m","#f3ece1","#e3d8c9","#c5b7a4")}${g("f","#cfc4b5","#c0b4a4","#a99b89")}${g("r","#f4604e","#dc3527","#a92018")}${g("p","#f7a596","#ea7c6d","#cf5a4c")}</defs>`};
 
 // ---------- skeleton ----------
@@ -390,7 +401,7 @@ function leg(P,m,far){const y=layer(P,m,far),kn=bend(P.Q,P.G),K=P.K,f=unit([0,0]
 function shorts(P,m,far){const B=P,d=(far?"":curve(pts(B,"T9.2,7! T1,7.6 T-7,8.6! T-10.4,2 T-9.6,-4.6 T0,-8 T8.4,-3"))+curve(pts(B,"T9.1,7! T9.3,2 Q3,9! Q13,8.9! Q12,0! T-4,0! T-2,7!")))+curve(pts(B,"Q-5,6.4 Q3,8.7 Q13,8.9! Q14.5,1 Q13.5,-8.2! Q8,-9 Q-1,-9.4 Q-7,-3"));
   const g=curve(pts(B,"T-6.2,7.4! T-.5,5.6 Q4,1.5 Q10.5,-2.2! Q8.5,-8.3 Q2,-9.6 T-10,2"));
   let s=pth(d,INK,INK,1.5)+pth(d,far?"#343a41":"#454d56");if(far)return s;
-  s+=m.glutes?pth(g,`url(#${G}${m.glutes>=1?"r":"p"})`,"#8e1d15",.4)+pth([.3,.6].map(q=>curve([mp(B.T(-6,6.6),B.Q(3,0),q*.6),mp(B.T(-8,2),B.Q(6,-1),q),mp(B.Q(6,-8.4),B.Q(10,-2.6),q)],1)).join(""),"none","#a3231a",.4)
+  s+=m.glutes?red(pth(g,`url(#${G}${m.glutes>=1?"r":"p"})`,"#8e1d15",.4)+pth([.3,.6].map(q=>curve([mp(B.T(-6,6.6),B.Q(3,0),q*.6),mp(B.T(-8,2),B.Q(6,-1),q),mp(B.Q(6,-8.4),B.Q(10,-2.6),q)],1)).join(""),"none","#a3231a",.4))
     :pth(g,"#525b65","#343a41",.45);
   return s+pth(curve(pts(B,"T9,5 T1,5.6 T-7.6,6.6"),1),"none","#2c3137",.5)+pth(curve(pts(B,"Q11.6,8.6 Q12.8,1 Q11.8,-8.2"),1),"none","#2c3137",.5)}
 
@@ -406,7 +417,7 @@ function torso(P,m){const y=layer(P,m),h=head(P);
   y.skin("T8,-3 T9,4 T8.6,11 T9,19 T10.4,26 T12.4,30.5 T12.2,35 T9.2,39.4 T5,42.6 T-3,44.6 T-7.4,41.6 T-9.9,35.5 T-9.5,28 T-7.4,19 T-6.2,12 T-7.6,6 T-10,1 T-9,-5 T0,-8");
   y.skin(curve([...pts(P,"T5.6,41 T4.4,45.5"),h.h(3.4,-6.6),h.h(-5.6,-2.5),...pts(P,"T-5,47.5 T-7.6,42.4 T-2,39")]));y.skin(h.face);y.skin("U-5.2,0 U-3.6,4.2 U2,5.7 U7,4 U7,-4.4 U2,-5.8 U-3.4,-4.6");
   y.mu("lowback","T-6.6,20|T-3.6,14 T-3.4,8|T-6.4,13 T-7,7.5|T-5.6,3",1,2);
-  const ab=q=>y.raw(`<path d="${curve(pts(P,q))}" fill="url(#${G}${m.abs?"r":"m"})"${m.abs?' stroke="#8e1d15"':""}/>`);
+  const ab=q=>y.raw(`<path d="${curve(pts(P,q))}" fill="url(#${G}${m.abs?"r":"m"})"${m.abs?' stroke="#8e1d15"':""}/>`,m.abs);
   ab("T5.2,26.4! T9.8,26.6! T9.3,24 T9,21.9! T5,21.8! T4.7,24");ab("T5,21.2! T8.9,21.3! T8.9,19 T8.6,16.7! T4.7,16.6! T4.5,19");ab("T4.7,16! T8.5,16.1! T8.5,14 T8.4,11.7! T4.6,11.6! T4.3,14");ab("T4.6,11! T8.4,11.1! T8.7,6 T7.6,-1! T5,6");
   y.mu("obliques","T-3,21|T2,23 T5,17 T4.8,11|T-3.6,17 T-2.6,12 T-.5,8|T4.8,6.5",1,3);
   y.mu("serratus","T1,28.6|T4.5,27.6|T3.4,25|T7,24.6",1,0);y.mu("serratus","T0,25.6|T3.4,24.6|T2.2,22|T6,21.2",1,0);y.mu("serratus","T-1,22.6|T2,21.6|T1,19.4|T4.8,18.4",1,0);
@@ -553,7 +564,7 @@ const EX={
       +pad(P.T(-9.6,4),P.T(-10.6,52),5.5)+tube([30,150],P.T(-15.6,30),3.6)+tube([24,150],[58,150],4)
       +tube(F(q(16,17)),F(q(1,-12)),3,"#9aa1a9")+pth(poly([q(0,-25),q(0,13),F(q(0,13)),F(q(0,-25))]),"#59616a",INK,.8)},
     fr:(P,p)=>{const a=p.a+6.9,q=(x,c)=>r45(a+x,c);
-      return tube([58,150],[62,134],4)+pad(add(P.H,[17,8]),add(P.H,[-9,14]),5)+tube([75,132],grip(P),2.6)+hand(P)
+      return tube([58,150],[62,134],4)+pad(add(P.H,[17,8]),add(P.H,[-9,14]),5)+tube([75,132],grip(P),2.6)+body(()=>hand(P))
       +path([r45(-14,17),r45(113,17)],4)+tube([165,150],r45(108,17),4.4)+tube([58,150],r45(-10,17),4)
       +tube(q(2,-23),q(2,14),3.6)+tube(q(2,-8),q(24,15),3)+tube(q(2,14),q(26,14),3.4)+wheel(q(5,17),3)+wheel(q(23,17),3)+disc(q(16,3),12.5)+bolt(r45(-4,17))+bolt([165,147])}},
   reardelt:{view:"back",m:{rdelt:1,upperback:1,traps:.5},A:{hip:[80,105],az:74,el:14},B:{hip:[80,105],az:3,el:6},
@@ -629,13 +640,16 @@ const EX={
 function phase(t){const c=t%3000,e=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;return c<1200?e(c/1200):c<1500?1:c<2700?1-e((c-1500)/1200):0}
 // the loop runs up and down the same poses, so finished frames are kept (60 steps per figure)
 const seen=new Map();
-function frame(id,k){if(!EX[id])return null;const n=R(Math.max(0,Math.min(1,+k||0))*60),q=id+n;let s=seen.get(q);if(!s){if(seen.size>420)seen.clear();seen.set(q,s=draw(id,n/60))}return s}
-function draw(id,k){const x=EX[id];G="g"+Object.keys(EX).indexOf(id).toString(36);const q=lerp(x.A,x.B,k),p=x.pose?x.pose(q,k):q;let s;
-  if(x.view){const back=x.view==="back",P=solveF(p,back),m=x.m,arms=()=>P.sides.map(b=>armF(P,b,m,back)+(back?"":fist(b.W,b.F))).join("");
-    s=x.bk(P,q,k)+(back?P.sides.map(b=>fist(b.W,b.F)).join("")+arms()+P.sides.map(b=>shank(P,b,m,1)).join("")+bodyF(P,m,1)+shortsF(P,1):bodyF(P,m)+shortsF(P)+P.sides.map(b=>shank(P,b,m)+thighF(P,b,m)).join("")+P.sides.map(b=>armF(P,b,m)).join("")+deltsF(P,m)+(x.ar?x.ar(P,q,k):"")+P.sides.map(b=>fist(b.W,b.F)).join(""))+(x.fr?x.fr(P,q,k):"")}
-  else{let P=solve(p);if(x.fix){x.fix(P);P=solve(P.p)}if(!P.gr)P.gr=grip(P);const z0=0,f=shift(P,FAR);s=(x.bk?x.bk(P,q,k):"")+(x.far!==0?arm(f,x.m,1)+leg(f,x.m,1)+shorts(f,x.m,1):"")+torso(P,x.m)+leg(P,x.m)+shorts(P,x.m)+(x.md?x.md(P,q,k):"")+arm(P,x.m)+(x.fr?x.fr(P,q,k):"")}
+function frame(id,k){if(!EX[id])return null;foc=A.look==="focus";const n=R(Math.max(0,Math.min(1,+k||0))*60),q=id+n+(foc?"f":"");let s=seen.get(q);if(!s){if(seen.size>420)seen.clear();seen.set(q,s=draw(id,n/60))}return s}
+function draw(id,k){const x=EX[id],m=x.m;lit=[];G=(foc?"f":"g")+Object.keys(EX).indexOf(id).toString(36);const q=lerp(x.A,x.B,k),p=x.pose?x.pose(q,k):q,hk=(h,P)=>gear(h?h(P,q,k):"");let s;
+  if(x.view){const back=x.view==="back",P=solveF(p,back),all=f=>P.sides.map(f).join(""),fists=()=>all(b=>fist(b.W,b.F));
+    s=hk(x.bk,P)+(back?body(()=>fists()+all(b=>armF(P,b,m,1))+all(b=>shank(P,b,m,1))+bodyF(P,m,1)+shortsF(P,1))
+      :body(()=>bodyF(P,m)+shortsF(P)+all(b=>shank(P,b,m)+thighF(P,b,m))+all(b=>armF(P,b,m))+deltsF(P,m))+hk(x.ar,P)+body(fists))+hk(x.fr,P)+through()}
+  else{let P=solve(p);if(x.fix){x.fix(P);P=solve(P.p)}if(!P.gr)P.gr=grip(P);const f=shift(P,FAR);
+    s=hk(x.bk,P)+body(()=>(x.far!==0?arm(f,m,1)+leg(f,m,1)+shorts(f,m,1):"")+torso(P,m)+leg(P,m)+shorts(P,m))+hk(x.md,P)+body(()=>arm(P,m),x.fr?"":through())+hk(x.fr,P)+(x.fr?through():"")}
   return`<svg viewBox="0 0 200 160" xmlns="http://www.w3.org/2000/svg">${defs()}${ground}<g transform="${x.vw?`translate(${x.vw[1]} ${x.vw[2]}) scale(${R(x.vw[0]*100)/1000})`:"scale(.1)"}" stroke-linejoin="round" stroke-linecap="round">${s}</g>${x.view==="back"?'<text x="6" y="14" font-size="9" font-family="sans-serif" fill="#6f675d">hátulról</text>':""}</svg>`}
-return{EX,frame,phase}})();
+// look: "full" = natural body, "focus" = grey see-through body, only the worked muscles in colour
+const A={EX,frame,phase,look:"full"};return A})();
 </script>
 <script>
 /* ---------- plan ----------
@@ -834,13 +848,14 @@ function applyPlan(){if(S.planVer!==2){S.plan={};S.planVer=2} // 12-15: drop old
 const DEFAULTS={theme:"auto",accent:"",bg:"",panel:"",text:"",radius:14,fontSize:15,density:"cozy",
   headFont:"serif",animations:true,speed:1,timerShort:90,timerLong:120,timerPos:"bottom",
   showRules:true,showLast:true,suggestNext:true,stepUpper:2.5,stepSmall:1,stepLegs:5,openOn:"today",vibrate:true,
-  showEnglish:true,showWhat:true,showHow:true,showPics:true,picSize:180,showVideo:true,videoLang:"hu",swaps:{}};
+  showEnglish:true,showWhat:true,showHow:true,showPics:true,figLook:"focus",picSize:180,showVideo:true,videoLang:"hu",swaps:{}};
 let S=Object.assign({},DEFAULTS,{swaps:{}});
 function loadLocalSettings(){try{Object.assign(S,JSON.parse(localStorage.getItem("gymlog-settings")||"{}"))}catch(e){}if(!S.swaps||typeof S.swaps!=="object")S.swaps={}}
 let saveSettingsRemote=null,settingsTimer=null;
 function setSetting(k,v){S[k]=v;applySettings();try{localStorage.setItem("gymlog-settings",JSON.stringify(S))}catch(e){}
   clearTimeout(settingsTimer);if(saveSettingsRemote)settingsTimer=setTimeout(()=>saveSettingsRemote(S).catch(()=>{}),600)}
 function applySettings(){
+  AN.look=S.figLook==="full"?"full":"focus";
   const b=document.body;b.classList.toggle("dark",S.theme==="dark");b.classList.toggle("paper",S.theme==="paper");
   b.classList.toggle("still",!S.animations);
   for(const [k,v] of [["--accent",S.accent],["--bg",S.bg],["--panel",S.panel],["--text",S.text]]){
@@ -1129,6 +1144,7 @@ const ROWS=[
  ["Kinézet"],
  ["radius","Lekerekítés","Sorok, gombok, panelek","range",[4,22,1,"px"]],
  ["fontSize","Betűméret","Az egész oldal","range",[12,18,1,"px"]],
+ ["figLook","Ábrák","Fókusz: szürke test, csak a dolgozó izom piros. Teljes: természetes test","pills",[["focus","Fókusz"],["full","Teljes"]]],
  ["density","Sűrűség","Hely a gyakorlat sorokban","pills",[["compact","Szűk"],["cozy","Kényelmes"],["roomy","Tágas"]]],
  ["headFont","Számok és címek","A keskeny sport betű az alap","pills",[["serif","Sport"],["sans","Sima"]]],
  ["Mozgás"],
