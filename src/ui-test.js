@@ -52,6 +52,11 @@ const w=dom.window,$=s=>w.document.querySelector(s),$$=s=>[...w.document.querySe
   const names=$$("#list .ex h2").map(h=>h.textContent).join("|");
   console.assert(names.includes("Ülő vádli")&&!names.includes("Álló vádli")&&names.split("|").length===4,"kedd "+names);
   console.assert($$("#list .ex > .pic.anim2 .fig svg").length===8,"two views on every Kedd card");
+  // every exercise has a live figure; the open card also shows how to hold it
+  console.assert(w.eval("Object.keys(CAT).filter(i=>!AN.EX[i]).join()")==="","no figure: "+w.eval("Object.keys(CAT).filter(i=>!AN.EX[i]).join()"));
+  w.eval('current="tue";openEx="pulldown";renderTabs();renderDay()');
+  console.assert($$("#list .grip").length===1&&$("#ex-pulldown .grip svg")&&$("#ex-pulldown .how").textContent.includes("Fogás"),"grip on the open card");
+  w.eval('current="wed";openEx="legpress";renderTabs();renderDay()');console.assert(!$("#list .grip"),"no grip on leg press");
   // a swap that has its own live figure shows it, not the old drawing
   w.eval('setSetting("swaps",{legpress:1});openEx="legpress";renderDay()');
   console.assert($$("#ex-legpress .fig").length===2&&$("#ex-legpress .fig").dataset.id==="goblet"&&!$("#ex-legpress .stack"),"swap uses the live figure");
