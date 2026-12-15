@@ -66,6 +66,16 @@ const w=dom.window,$=s=>w.document.querySelector(s),$$=s=>[...w.document.querySe
   const t1=w.eval('log.hammer={entries:[{date:"2026-12-07",sets:[{i:0,kg:9,reps:10},{i:1,kg:9,reps:10},{i:2,kg:9,reps:10}]}]};target(CAT.hammer,"hammer")');
   console.assert(t1.kg===9&&!t1.per&&!t1.text.includes("Kezdő"),"logged wins "+JSON.stringify(t1));
   const t2=w.eval('delete log.hammer;target(CAT.bridge,"bridge")');console.assert(t2.kg===""&&t2.text.includes("súly nélkül"),"no weight "+JSON.stringify(t2));
+  // assisted pull-up: kg is help, so a good day asks for less of it, and less help counts as stronger
+  const pu=(...a)=>JSON.stringify({entries:a.map(([date,kg,reps])=>({date,kg,sets:[0,1,2].map(i=>({i,kg,reps}))}))});
+  const put=(...a)=>w.eval("log.pullup="+pu(...a)+';target(CAT.pullup,"pullup")');
+  const p1=put(["2026-11-30",35,12]);console.assert(p1.kg===32.5&&p1.up&&p1.text.includes("32.5 kg segítség"),"less help "+JSON.stringify(p1));
+  const p2=put(["2026-11-30",35,9]);console.assert(p2.kg===35&&p2.reps[0]===10,"same help, +1 rep "+JSON.stringify(p2));
+  const p3=put(["2026-11-30",2.5,12]);console.assert(p3.kg===0&&p3.text.includes("segítség nélkül"),"no help left "+JSON.stringify(p3));
+  put(["2026-11-30",35,12],["2026-12-07",30,8]);const ptr=w.eval('trendFor("pullup")');
+  console.assert(ptr.textContent.includes("30 kg segítség")&&ptr.textContent.includes("-5 kg")&&ptr.querySelector("span.up"),"help trend "+ptr.textContent);
+  const g=w.eval('(()=>{const e=(kg,reps)=>({kg,sets:[{i:0,kg,reps}]});return [gain("pullup",[e(30,8)],e(35,12)),gain("pullup",[e(40,12)],e(35,8)),gain("pullup",[e(35,9)],e(35,8)),gain("pulldown",[e(40,10)],e(35,10))].map(Math.sign).join()})()');
+  console.assert(g==="1,-1,1,1","gain "+g);w.eval("delete log.pullup");
   console.assert(w.eval("AN.look")==="focus","focus look by default");
   w.eval('setSetting("figLook","full")');console.assert(w.eval("AN.look")==="full","switch to full look");w.eval('setSetting("figLook","focus")');
   console.log("ui test done");process.exit(0)})();

@@ -1039,6 +1039,9 @@ function mergeLog(data){const out={};if(!data||typeof data!=="object")return out
 function curId(x){return S.swaps[x.id]&&x.alt?x.id+"_alt":x.id}
 function doneCount(x){const en=entryToday(curId(x));return en&&en.sets?slots(en,range(x).sets).filter(Boolean).length:0}
 function dayDone(d){return d.ex.every(x=>doneCount(x)>=range(x).sets)}
+// assisted pull-up: the logged kg is help, so less is stronger. 0 = left empty, not "no help" (old logs), so it is skipped.
+function isHelp(id){const s=START[id];return !!s&&s[1]===HELP}
+function helpKg(sets){const v=sets.map(s=>+s.kg||0).filter(k=>k>0);return v.length?Math.min(...v):0}
 // what to aim for today, from last session: all sets at the top of the range -> add weight, else +1 rep per set
 function target(x,id){const r=range(x),last=lastBefore(id),sl=slots(last,r.sets),ls=sl.filter(Boolean),step=stepFor(x.t);
   if(!ls.length){const s=START[id],reps=Array(r.sets).fill(r.lo);
@@ -1046,11 +1049,13 @@ function target(x,id){const r=range(x),last=lastBefore(id),sl=slots(last,r.sets)
     if(s)return {kg:s[0],per:s[1],reps,text:"Kezdő súly: "+s[0]+" kg"+(s[1]?" "+s[1]:"")+". Csak kiindulópont, "+
       (s[1]===HELP?"kérj több segítséget, ha romlik a forma.":"menj lejjebb, ha romlik a forma.")};
     return {kg:"",reps,text:"Első alkalom: olyan súllyal kezdj, amivel "+r.lo+"–"+r.hi+" ismétlés megy."}}
-  const kg=Math.max(...ls.map(s=>+s.kg||0));
+  const help=isHelp(id),kg=help?helpKg(ls):Math.max(...ls.map(s=>+s.kg||0));
   const hitAll=last.sets?ls.length>=r.sets&&ls.every(s=>(s.reps||0)>=r.hi):!!last.hit;
+  if(help&&hitAll&&step&&kg){const k=Math.max(0,r1(kg-step));
+    return {kg:k,per:HELP,reps:Array(r.sets).fill(r.lo),up:true,text:k?"Ma elég "+k+" kg segítség.":"Ma próbáld segítség nélkül."}}
   if(hitAll&&step&&kg)return {kg:r1(kg+step),reps:Array(r.sets).fill(r.lo),up:true,text:"Ma emelj "+r1(kg+step)+" kg-ra."};
   const reps=Array.from({length:r.sets},(_,k)=>{const s=sl[k];return s&&s.reps?Math.min(r.hi,s.reps+1):r.lo});
-  return {kg:kg||"",reps,text:"Ma +1 ismétlés."}}
+  return {kg:kg||"",per:help?HELP:undefined,reps,text:"Ma +1 ismétlés."}}
 // "35 kg × 11, 10, 9"; mixed weights: "35×11, 40×9"
 function setsText(en,n){if(!en)return "";if(!en.sets)return (en.kg||0)+" kg";const a=slots(en,n).filter(Boolean);if(!a.length)return "";
   return a.every(s=>s.kg===a[0].kg)?(a[0].kg||0)+" kg × "+a.map(s=>s.reps||"?").join(", "):a.map(s=>(s.kg||0)+"×"+(s.reps||"?")).join(", ")}
@@ -1214,16 +1219,21 @@ function renderEdit(){
 }
 // estimated 1-rep max of a session's best set (Epley); old entries had one kg and no reps
 function e1(e){const ss=(e.sets||[]).filter(Boolean);if(!ss.length)return +e.kg||0;return Math.max(...ss.map(x=>(+x.kg||0)*(1+(+x.reps||0)/30)))}
-function trendFor(id){const es=entries(id).filter(e=>e1(e)>0).slice(-12);if(es.length<2)return null;
-  const v=es.map(e1),lo=Math.min(...v),hi=Math.max(...v),W=200,H=40,pad=4;
+function helpOf(e){const ss=(e.sets||[]).filter(Boolean);return helpKg(ss.length?ss:[e])}
+// this session against an earlier one: >0 = stronger. Help: less kg wins, at the same kg more reps win
+function gain(id,now,old){if(!isHelp(id))return Math.max(...now.map(e1))-e1(old);
+  const sc=e=>{const k=helpOf(e);return k?Math.max(0,...(e.sets||[]).filter(s=>s&&+s.kg===k).map(s=>+s.reps||0))-k*1000:-Infinity};
+  return sc(old)===-Infinity?0:Math.max(...now.map(sc))-sc(old)}
+function trendFor(id){const help=isHelp(id),val=help?helpOf:e1,es=entries(id).filter(e=>val(e)>0).slice(-12);if(es.length<2)return null;
+  const v=es.map(val),lo=Math.min(...v),hi=Math.max(...v),W=200,H=40,pad=4;
   const pts=v.map((y,i)=>[pad+i*(W-2*pad)/(v.length-1),H-pad-(hi>lo?(y-lo)/(hi-lo):.5)*(H-2*pad)]);
   const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 "+W+" "+H);svg.setAttribute("preserveAspectRatio","none");
-  const d=r1(v[v.length-1]-v[0]);svg.setAttribute("role","img");svg.setAttribute("aria-label","Becsült max "+es.length+" edzés alatt: "+r1(v[0])+" → "+r1(v[v.length-1])+" kg");
+  const d=r1(v[v.length-1]-v[0]);svg.setAttribute("role","img");svg.setAttribute("aria-label",(help?"Segítség ":"Becsült max ")+es.length+" edzés alatt: "+r1(v[0])+" → "+r1(v[v.length-1])+" kg");
   svg.innerHTML='<polyline fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke" points="'+pts.map(p=>p.join(",")).join(" ")+'"/>'+
     pts.map(p=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="2.5" fill="currentColor"/>').join("");
-  const t=el("div","trend");svg.classList.add(d>0?"up":d<0?"down":"same");t.append(svg);
-  const lab=el("div");lab.append(el("b",null,r1(v[v.length-1])+" kg"),document.createTextNode(" becsült max"),el("br"),
-    el("span",d>0?"up":d<0?"down":null,(d>0?"+":"")+d+" kg, "+es.length+" edzés"));t.append(lab);return t}
+  const t=el("div","trend");const good=help?-d:d,dir=good>0?"up":good<0?"down":null;svg.classList.add(dir||"same");t.append(svg);
+  const lab=el("div");lab.append(el("b",null,r1(v[v.length-1])+" kg"),document.createTextNode(help?" segítség":" becsült max"),el("br"),
+    el("span",dir,(d>0?"+":"")+d+" kg, "+es.length+" edzés"));t.append(lab);return t}
 // this week (Mon-Sun): sessions, sets, which exercises went up vs. stalled against the last session before
 function weekSummary(){const n=new Date(),mon=new Date(n.getFullYear(),n.getMonth(),n.getDate()-((n.getDay()+6)%7));
   const key=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"),from=key(mon);
@@ -1231,8 +1241,8 @@ function weekSummary(){const n=new Date(),mon=new Date(n.getFullYear(),n.getMont
   for(const x of Object.values(CAT))for(const id of [x.id,x.id+"_alt"]){const es=entries(id);if(!es.length)continue;
     const now=es.filter(e=>e.date>=from),before=es.filter(e=>e.date<from);
     now.forEach(e=>{days.add(e.date);sets+=(e.sets||[]).filter(Boolean).length});
-    if(now.length&&before.length){const a=Math.max(...now.map(e1)),b=e1(before[before.length-1]);const nm=(id.endsWith("_alt")&&x.alt?x.alt:x).hu;
-      if(a>b+0.01)up.push(nm);else stall.push(nm)}}
+    if(now.length&&before.length){const g=gain(id,now,before[before.length-1]);const nm=(id.endsWith("_alt")&&x.alt?x.alt:x).hu;
+      if(g>0.01)up.push(nm);else stall.push(nm)}}
   if(!days.size)return null;
   const w=el("details","week"),s=el("summary",null,"Ez a hét"),box=el("div","week-in");
   s.append(el("span","val",days.size+" edzés, "+sets+" sorozat"),chev());w.append(s,box);
